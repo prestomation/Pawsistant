@@ -148,11 +148,7 @@ export function _ensureFormStyles(root: ShadowRoot | HTMLElement): void {
   const style = document.createElement('style');
   style.setAttribute('data-pawsistant-forms', '');
   style.textContent = FORM_STYLES;
-  if (root instanceof ShadowRoot) {
-    root.appendChild(style);
-  } else {
-    root.appendChild(style);
-  }
+  root.appendChild(style);
 }
 
 /* ── Backdate form ─────────────────────────────────────────────────── */
