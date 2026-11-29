@@ -112,7 +112,7 @@ pair up from either side.
 An event type can **use a supply** that Home Keeper counts, such as poop bag rolls or
 medicine tablets. Each log of that type takes a set amount off the count. When the
 count reaches its reorder point, Home Keeper adds a Buy task to your shopping list.
-Tick that task at the store and Home Keeper adds the pack size back.
+Select that task at the store and Home Keeper adds the pack size back.
 
 Two common setups:
 
@@ -229,7 +229,7 @@ Set the count, reorder point, unit or pack size of the supply an event type uses
 | `stock` | — | How many you have now |
 | `reorder_at` | — | The count at which Home Keeper adds a Buy task |
 | `unit` | — | What the count is in, e.g. `roll` or `tablet` |
-| `pack_size` | — | How many to add when you tick the Buy task |
+| `pack_size` | — | How many to add when you select the Buy task |
 
 Set the supply itself with the `supply` field of `pawsistant.add_event_type` or
 `pawsistant.update_event_type`: `{"name": "Poop bag rolls", "amount": 1}`, or `null` to

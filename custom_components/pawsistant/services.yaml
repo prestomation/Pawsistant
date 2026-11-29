@@ -453,7 +453,7 @@ update_supply:
         text:
     pack_size:
       name: Pack size
-      description: How many to add when you tick the Buy task.
+      description: How many to add when you select the Buy task.
       required: false
       selector:
         number:

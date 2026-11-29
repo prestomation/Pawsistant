@@ -766,7 +766,7 @@ async def test_a_scheduled_dose_is_drawn_once_from_either_side(
     [logged] = await store.get_events(dog_id, "medicine")
     assert "supply_draw" not in logged
 
-    # Ticked in Home Keeper: one more dose, and the mirror draws nothing extra.
+    # Checked in Home Keeper: one more dose, and the mirror draws nothing extra.
     hk.fire_user_completion(task_id)
     await hass.async_block_till_done()
     assert part["stock"] == 7
