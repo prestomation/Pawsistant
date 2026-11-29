@@ -5,6 +5,10 @@ This enforces, for every custom_components/pawsistant/translations/<lang>.json:
   * every leaf is a non-empty string,
   * the set of {placeholder} tokens in each leaf matches the English source.
 
+One exemption: `en-GB` is a short overlay on `en`. It may leave out keys,
+and it may repeat the English value. It may not add keys that `en` lacks, and
+its values and placeholders are still checked. Every other locale stays strict.
+
 Keeping these in lockstep prevents shipping a locale with a stale key tree or a
 broken/var-mismatched interpolation token after strings.json changes.
 """
@@ -21,6 +25,8 @@ INTEG = Path(__file__).resolve().parents[2] / "custom_components" / "pawsistant"
 STRINGS = INTEG / "strings.json"
 TRANSLATIONS_DIR = INTEG / "translations"
 PLACEHOLDER = re.compile(r"\{[^}]+\}")
+# Locales that may be partial (only the keys that differ from `en`).
+PARTIAL_LOCALES = frozenset({"en-GB"})
 
 
 def _leaf_paths(obj, prefix=""):
@@ -51,10 +57,13 @@ def test_translation_mirrors_strings(path: Path):
 
     missing = sorted(set(EN_LEAVES) - set(leaves))
     extra = sorted(set(leaves) - set(EN_LEAVES))
-    assert not missing, f"{path.name}: missing keys {missing[:10]}"
+    if path.stem not in PARTIAL_LOCALES:
+        assert not missing, f"{path.name}: missing keys {missing[:10]}"
     assert not extra, f"{path.name}: extra keys {extra[:10]}"
 
     for leaf_path, en_value in EN_LEAVES.items():
+        if leaf_path not in leaves:
+            continue
         value = leaves[leaf_path]
         assert isinstance(value, str) and value.strip(), (
             f"{path.name}: empty/non-string value at {leaf_path}"
@@ -65,3 +74,22 @@ def test_translation_mirrors_strings(path: Path):
             f"{path.name}: placeholder mismatch at {leaf_path}: "
             f"{en_tokens} (en) vs {value_tokens}"
         )
+
+
+def test_only_en_gb_may_be_partial():
+    """A partial file is allowed for `en-GB` only; the list must stay short."""
+    assert PARTIAL_LOCALES == {"en-GB"}
+    assert (TRANSLATIONS_DIR / "en-GB.json").exists()
+    for path in TRANSLATION_FILES:
+        if path.stem in PARTIAL_LOCALES:
+            continue
+        leaves = dict(_leaf_paths(_load(path)))
+        assert set(leaves) == set(EN_LEAVES), f"{path.name} must be complete"
+
+
+def test_en_gb_is_short_and_differs_from_en():
+    """`en-GB` holds only keys that exist in `en`, and fewer than `en`."""
+    leaves = dict(_leaf_paths(_load(TRANSLATIONS_DIR / "en-GB.json")))
+    assert leaves
+    assert set(leaves) < set(EN_LEAVES)
+    assert any(leaves[k] != EN_LEAVES[k] for k in leaves)

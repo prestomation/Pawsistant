@@ -1,0 +1,11 @@
+{
+  "services": {
+    "update_supply": {
+      "fields": {
+        "pack_size": {
+          "description": "How many to add when you tick the Buy task."
+        }
+      }
+    }
+  }
+}
