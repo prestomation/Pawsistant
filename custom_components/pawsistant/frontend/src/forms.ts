@@ -13,6 +13,16 @@ import { addStockLine, stockOf } from './supply';
 import { mountTimeChooser } from './time-chooser';
 import { stateNum, _escapeHTML, toDisplayWeight } from './utils';
 
+/* ── Shared note field ─────────────────────────────────────────────── */
+/* Every form (weight included) uses this one piece, so they cannot drift apart. */
+function noteFieldHTML(note = ''): string {
+  return `
+        <div class="form-field">
+          <label class="form-label" for="backdate-note">${T('form.note_optional')}</label>
+          <input type="text" id="backdate-note" placeholder="${_escapeHTML(T('form.note_placeholder'))}" value="${_escapeHTML(note)}" />
+        </div>`;
+}
+
 /* ── Backdate form ─────────────────────────────────────────────────── */
 export function openBackdateForm(
   card: PawsistantCard,
@@ -29,11 +39,7 @@ export function openBackdateForm(
   /* U10 — proper <label for> on all inputs */
   formEl.innerHTML = `
       <div class="form-title">${meta.emoji} ${T('form.log_title', { label: _escapeHTML(meta.label) })}</div>
-      <div id="time-chooser-slot"></div>
-      <div class="form-field">
-        <label class="form-label" for="backdate-note">${T('form.note_optional')}</label>
-        <input type="text" id="backdate-note" placeholder="${_escapeHTML(T('form.note_placeholder'))}" />
-      </div>
+      <div id="time-chooser-slot"></div>${noteFieldHTML()}
       <div class="form-error" id="form-error" role="alert"></div>
       <div class="form-actions">
         <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
@@ -80,7 +86,7 @@ export function openWeightForm(card: PawsistantCard, activeBtn: HTMLButtonElemen
             placeholder="0.0" />
           <span class="weight-unit">${_escapeHTML(unit)}</span>
         </div>
-      </div>
+      </div>${noteFieldHTML()}
       <div class="form-error" id="form-error" role="alert"></div>
       <div class="form-actions">
         <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
@@ -99,7 +105,8 @@ export function openWeightForm(card: PawsistantCard, activeBtn: HTMLButtonElemen
     }
     /* If unit is kg, convert to lbs before storing (store is always lbs) */
     const valueLbs = unit === 'kg' ? Math.round(value * 2.20462 * 10) / 10 : value;
-    submitWeight(card, activeBtn, valueLbs);
+    const note = formEl.querySelector<HTMLInputElement>('#backdate-note')!.value.trim();
+    submitWeight(card, activeBtn, valueLbs, note || undefined);
   });
 
   applyFormOpenState(card, activeBtn);
@@ -138,7 +145,7 @@ export function openEditForm(
               placeholder="0.0" />
             <span class="weight-unit">${_escapeHTML(unit)}</span>
           </div>
-        </div>
+        </div>${noteFieldHTML(note || '')}
         <div class="form-error" id="form-error" role="alert"></div>
         <div class="form-actions">
           <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
@@ -155,16 +162,14 @@ export function openEditForm(
         return;
       }
       const valueLbs = unit === 'kg' ? Math.round(w * 2.20462 * 10) / 10 : w;
-      submitEdit(card, { value: valueLbs });
+      /* note is always sent: an empty string clears the note */
+      const noteVal = formEl.querySelector<HTMLInputElement>('#backdate-note')!.value.trim();
+      submitEdit(card, { value: valueLbs, note: noteVal });
     });
   } else {
     formEl.innerHTML = `
         <div class="form-title">${meta.emoji} ${T('form.edit_title', { label: _escapeHTML(meta.label) })}</div>
-        <div id="time-chooser-slot"></div>
-        <div class="form-field">
-          <label class="form-label" for="backdate-note">${T('form.note_optional')}</label>
-          <input type="text" id="backdate-note" placeholder="${_escapeHTML(T('form.note_placeholder'))}" value="${_escapeHTML(note || '')}" />
-        </div>
+        <div id="time-chooser-slot"></div>${noteFieldHTML(note || '')}
         <div class="form-error" id="form-error" role="alert"></div>
         <div class="form-actions">
           <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
@@ -221,8 +226,15 @@ export function submitBackdate(
 }
 
 /* ── Submit weight ─────────────────────────────────────────────────── */
-export function submitWeight(card: PawsistantCard, btn: HTMLButtonElement, value: number): void {
-  logEvent(card._hass!, card._config.dog, 'weight', { value })
+export function submitWeight(
+  card: PawsistantCard,
+  btn: HTMLButtonElement,
+  value: number,
+  note?: string,
+): void {
+  const extra: Record<string, unknown> = { value };
+  if (note) extra['note'] = note;
+  logEvent(card._hass!, card._config.dog, 'weight', extra)
     .then(() => {
       card._showSuccessFlash(btn);
       card._setTimeout(() => {

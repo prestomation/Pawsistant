@@ -231,6 +231,16 @@ export function openBackdateForm(opts: BackdateFormOptions): Promise<BackdateFor
   });
 }
 
+/* ── Shared note field ─────────────────────────────────────────────── */
+/* Every form (weight included) uses this one piece, so they cannot drift apart. */
+function noteFieldHTML(id: string, note = ''): string {
+  return `
+      <div class="form-field">
+        <label class="form-label" for="${id}">${T('form.note_optional')}</label>
+        <input type="text" id="${id}" placeholder="${_escapeHTML(T('form.note_placeholder'))}" value="${_escapeHTML(note)}" />
+      </div>`;
+}
+
 /* ── Weight form ───────────────────────────────────────────────────── */
 
 interface WeightFormOptions {
@@ -263,7 +273,7 @@ export function openWeightForm(opts: WeightFormOptions): Promise<WeightFormResul
           placeholder="0.0" />
         <span class="weight-unit">${_escapeHTML(displayUnit)}</span>
       </div>
-    </div>
+    </div>${noteFieldHTML('pbc-weight-note')}
     <div class="form-error" id="pbc-form-error" role="alert"></div>
     <div class="form-actions">
       <button class="btn-cancel" id="pbc-form-cancel">${T('form.cancel')}</button>
@@ -293,7 +303,11 @@ export function openWeightForm(opts: WeightFormOptions): Promise<WeightFormResul
       // Convert kg to lbs for storage if needed
       const valueLbs = displayUnit === 'kg' ? Math.round(value * 2.20462 * 10) / 10 : value;
 
-      logEvent(hass, dog, 'weight', { value: valueLbs })
+      const note = formWrap.querySelector<HTMLInputElement>('#pbc-weight-note')!.value.trim();
+      const extra: Record<string, unknown> = { value: valueLbs };
+      if (note) extra['note'] = note;
+
+      logEvent(hass, dog, 'weight', extra)
         .then(() => {
           resolve({ value: valueLbs, cleanup });
         })
@@ -354,7 +368,7 @@ export function openEditForm(opts: EditFormOptions): Promise<EditFormResult | nu
             placeholder="0.0" />
           <span class="weight-unit">${_escapeHTML(displayUnit)}</span>
         </div>
-      </div>
+      </div>${noteFieldHTML('pbc-edit-note', opts.note)}
       <div class="form-error" id="pbc-edit-form-error" role="alert"></div>
       <div class="form-actions">
         <button class="btn-cancel" id="pbc-edit-form-cancel">${T('form.cancel')}</button>
@@ -365,10 +379,7 @@ export function openEditForm(opts: EditFormOptions): Promise<EditFormResult | nu
     formWrap.innerHTML = `
       <div class="form-title">${meta.emoji} ${T('form.edit_title', { label: _escapeHTML(meta.label) })}</div>
       <div id="pbc-edit-time-chooser-slot"></div>
-      <div class="form-field">
-        <label class="form-label" for="pbc-edit-note">${T('form.note_optional')}</label>
-        <input type="text" id="pbc-edit-note" placeholder="${_escapeHTML(T('form.note_placeholder'))}" value="${_escapeHTML(opts.note || '')}" />
-      </div>
+${noteFieldHTML('pbc-edit-note', opts.note)}
       <div class="form-error" id="pbc-edit-form-error" role="alert"></div>
       <div class="form-actions">
         <button class="btn-cancel" id="pbc-edit-form-cancel">${T('form.cancel')}</button>
@@ -414,7 +425,9 @@ export function openEditForm(opts: EditFormOptions): Promise<EditFormResult | nu
         }
         // Convert kg to lbs for storage if needed
         const valueLbs = displayUnit === 'kg' ? Math.round(value * 2.20462 * 10) / 10 : value;
-        updateEvent(hass, eventId, { value: valueLbs })
+        // note is always sent — empty string clears an existing note
+        const weightNote = formWrap.querySelector<HTMLInputElement>('#pbc-edit-note')!.value.trim();
+        updateEvent(hass, eventId, { value: valueLbs, note: weightNote })
           .then(() => resolve({ cleanup }))
           .catch((err) => {
             showError();

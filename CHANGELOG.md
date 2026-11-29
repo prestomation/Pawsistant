@@ -8,6 +8,8 @@ All notable changes to Pawsistant will be documented in this file.
 - **Every delete asks first, in one dialog.** Deleting a log entry or an event type, and
   clearing the supply of an event type, now opens a dialog that names the item and says
   what stays. The button names the action, and Cancel is the default.
+- **Weight entries have a note.** The weight forms on both cards now have a note field,
+  as all other event types do. The edit form shows the saved note and keeps it.
 
 ## [2.25.1] - 2026-11-07
 
