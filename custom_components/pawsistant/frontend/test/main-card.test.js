@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { PawsistantCard } from '../src/index.js';
-import { openBackdateForm, openWeightForm } from '../src/forms.js';
+import { openBackdateForm, openWeightForm, openEditForm } from '../src/forms.js';
 
 function mockHass(dogs = ['Sharky']) {
   const states = {};
@@ -179,5 +179,58 @@ describe('PawsistantCard storage button with an open care item form', () => {
     expect(card._activeForm).toBeNull();
     card.shadowRoot.getElementById('supplies-btn').click();
     expect(card.shadowRoot.querySelector('.pw-sup-dialog')).not.toBeNull();
+  });
+});
+
+describe('PawsistantCard weight form note', () => {
+  function mount() {
+    const card = new PawsistantCard();
+    card.setConfig({ type: 'custom:pawsistant-card', dog: 'Sharky', shown_types: ['weight'] });
+    card.hass = mockHass(['Sharky']);
+    return card;
+  }
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+
+  it('the add form has a note input and sends the note', async () => {
+    const card = mount();
+    const btn = card.shadowRoot.querySelector('.log-btn[data-weight="true"]');
+    openWeightForm(card, btn);
+    const root = card.shadowRoot;
+    expect(root.querySelector('#backdate-note')).not.toBeNull();
+    root.querySelector('#weight-input').value = '81';
+    root.querySelector('#backdate-note').value = ' fasted ';
+    root.querySelector('#form-submit').click();
+    await flush();
+    expect(card._hass.callService).toHaveBeenCalledWith('pawsistant', 'log_event', expect.objectContaining({
+      event_type: 'weight',
+      value: 81,
+      note: 'fasted',
+    }));
+  });
+
+  it('the edit form pre-fills the note and keeps it', async () => {
+    const card = mount();
+    openEditForm(card, 'weight', '2026-11-01T10:00:00', 'vet visit', '80', 'w1');
+    const root = card.shadowRoot;
+    expect(root.querySelector('#backdate-note').value).toBe('vet visit');
+    root.querySelector('#form-submit').click();
+    await flush();
+    expect(card._hass.callService).toHaveBeenCalledWith('pawsistant', 'update_event', expect.objectContaining({
+      event_id: 'w1',
+      value: 80,
+      note: 'vet visit',
+    }));
+  });
+
+  it('the edit form sends an empty string to clear the note', async () => {
+    const card = mount();
+    openEditForm(card, 'weight', '2026-11-01T10:00:00', 'vet visit', '80', 'w1');
+    const root = card.shadowRoot;
+    root.querySelector('#backdate-note').value = '';
+    root.querySelector('#form-submit').click();
+    await flush();
+    expect(card._hass.callService).toHaveBeenCalledWith('pawsistant', 'update_event', expect.objectContaining({
+      note: '',
+    }));
   });
 });

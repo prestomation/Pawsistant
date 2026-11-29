@@ -167,6 +167,65 @@ describe('openWeightForm', () => {
   });
 });
 
+describe('weight form note', () => {
+  const meta = { emoji: '⚖️', label: 'Weight', color: '#888' };
+
+  it('has a note input and sends the note with the weight', async () => {
+    const container = document.createElement('div');
+    const hass = mockHass();
+    const promise = openWeightForm({ container, meta, hass, dog: 'Sharky' });
+    container.querySelector('#pbc-weight-input').value = '30';
+    container.querySelector('#pbc-weight-note').value = '  after dinner ';
+    container.querySelector('#pbc-form-submit').click();
+    await promise;
+    expect(hass.callService).toHaveBeenCalledWith('pawsistant', 'log_event', expect.objectContaining({
+      event_type: 'weight',
+      value: 30,
+      note: 'after dinner',
+    }));
+  });
+
+  it('sends no note key when the note is empty', async () => {
+    const container = document.createElement('div');
+    const hass = mockHass();
+    const promise = openWeightForm({ container, meta, hass, dog: 'Sharky' });
+    container.querySelector('#pbc-weight-input').value = '30';
+    container.querySelector('#pbc-form-submit').click();
+    await promise;
+    expect(hass.callService.mock.calls[0][2]).not.toHaveProperty('note');
+  });
+
+  it('edit form pre-fills the note and sends it back unchanged', async () => {
+    const container = document.createElement('div');
+    const hass = mockHass();
+    const promise = openEditForm({
+      container, hass, meta, eventType: 'weight', eventId: 'w1', value: '22', note: 'vet "visit"',
+    });
+    expect(container.querySelector('#pbc-edit-note').value).toBe('vet "visit"');
+    container.querySelector('#pbc-edit-form-submit').click();
+    await promise;
+    expect(hass.callService).toHaveBeenCalledWith('pawsistant', 'update_event', expect.objectContaining({
+      event_id: 'w1',
+      value: 22,
+      note: 'vet "visit"',
+    }));
+  });
+
+  it('edit form sends an empty string to clear the note', async () => {
+    const container = document.createElement('div');
+    const hass = mockHass();
+    const promise = openEditForm({
+      container, hass, meta, eventType: 'weight', eventId: 'w1', value: '22', note: 'old',
+    });
+    container.querySelector('#pbc-edit-note').value = '';
+    container.querySelector('#pbc-edit-form-submit').click();
+    await promise;
+    expect(hass.callService).toHaveBeenCalledWith('pawsistant', 'update_event', expect.objectContaining({
+      note: '',
+    }));
+  });
+});
+
 describe('openEditForm', () => {
   it('submits timestamp and prefilled note via update_event', async () => {
     const container = document.createElement('div');

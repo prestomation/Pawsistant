@@ -11,6 +11,7 @@ import { getMeta } from './registry';
 import { logEvent, logEventWithId, updateEvent } from './services';
 import { addStockLine, stockOf } from './supply';
 import { mountTimeChooser } from './time-chooser';
+import { noteFieldHTML, weightFieldHTML, lbsToDisplay, readWeightLbs, readTrimmed } from './form-fields';
 import { stateNum, _escapeHTML, toDisplayWeight } from './utils';
 
 /* ── Backdate form ─────────────────────────────────────────────────── */
@@ -29,11 +30,7 @@ export function openBackdateForm(
   /* U10 — proper <label for> on all inputs */
   formEl.innerHTML = `
       <div class="form-title">${meta.emoji} ${T('form.log_title', { label: _escapeHTML(meta.label) })}</div>
-      <div id="time-chooser-slot"></div>
-      <div class="form-field">
-        <label class="form-label" for="backdate-note">${T('form.note_optional')}</label>
-        <input type="text" id="backdate-note" placeholder="${_escapeHTML(T('form.note_placeholder'))}" />
-      </div>
+      <div id="time-chooser-slot"></div>${noteFieldHTML('backdate-note')}
       <div class="form-error" id="form-error" role="alert"></div>
       <div class="form-actions">
         <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
@@ -71,16 +68,7 @@ export function openWeightForm(card: PawsistantCard, activeBtn: HTMLButtonElemen
   /* U10 — <label for>, U21 — inputmode="decimal", U22 — configurable unit */
   formEl.innerHTML = `
       <div class="form-title">⚖️ ${T('form.log_weight_title')}</div>
-      <div class="form-field">
-        <label class="form-label" for="weight-input">${T('form.weight_label', { unit: _escapeHTML(unit) })}</label>
-        <div class="weight-input-row">
-          <input type="number" id="weight-input" min="1" max="999" step="0.1"
-            inputmode="decimal"
-            value="${currentWeight !== null ? currentWeight : ''}"
-            placeholder="0.0" />
-          <span class="weight-unit">${_escapeHTML(unit)}</span>
-        </div>
-      </div>
+      ${weightFieldHTML('weight-input', unit, currentWeight)}${noteFieldHTML('backdate-note')}
       <div class="form-error" id="form-error" role="alert"></div>
       <div class="form-actions">
         <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
@@ -90,16 +78,10 @@ export function openWeightForm(card: PawsistantCard, activeBtn: HTMLButtonElemen
 
   formEl.querySelector('#form-cancel')!.addEventListener('click', () => closeForm(card));
   formEl.querySelector('#form-submit')!.addEventListener('click', () => {
-    const weightInput = formEl.querySelector<HTMLInputElement>('#weight-input')!;
-    const value = parseFloat(weightInput.value);
-    if (isNaN(value) || value < 1 || value > 999) {
-      weightInput.style.outline = '2px solid var(--error-color, #ef5350)';
-      weightInput.focus();
-      return;
-    }
-    /* If unit is kg, convert to lbs before storing (store is always lbs) */
-    const valueLbs = unit === 'kg' ? Math.round(value * 2.20462 * 10) / 10 : value;
-    submitWeight(card, activeBtn, valueLbs);
+    /* The store always keeps pounds, so the value comes back converted from kg. */
+    const valueLbs = readWeightLbs(formEl.querySelector<HTMLInputElement>('#weight-input')!, unit);
+    if (valueLbs === null) return;
+    submitWeight(card, activeBtn, valueLbs, readTrimmed(formEl, '#backdate-note') || undefined);
   });
 
   applyFormOpenState(card, activeBtn);
@@ -126,19 +108,9 @@ export function openEditForm(
   const formEl = card.shadowRoot!.getElementById('inline-form')!;
 
   if (isWeight) {
-    const displayVal = value ? (unit === 'kg' ? Math.round(Number(value) / 2.20462 * 10) / 10 : value) : '';
     formEl.innerHTML = `
         <div class="form-title">⚖️ ${T('form.edit_weight_title')}</div>
-        <div class="form-field">
-          <label class="form-label" for="weight-input">${T('form.weight_label', { unit: _escapeHTML(unit) })}</label>
-          <div class="weight-input-row">
-            <input type="number" id="weight-input" min="1" max="999" step="0.1"
-              inputmode="decimal"
-              value="${displayVal}"
-              placeholder="0.0" />
-            <span class="weight-unit">${_escapeHTML(unit)}</span>
-          </div>
-        </div>
+      ${weightFieldHTML('weight-input', unit, lbsToDisplay(value, unit))}${noteFieldHTML('backdate-note', note || '')}
         <div class="form-error" id="form-error" role="alert"></div>
         <div class="form-actions">
           <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
@@ -147,24 +119,15 @@ export function openEditForm(
       `;
     formEl.querySelector('#form-cancel')!.addEventListener('click', () => closeForm(card));
     formEl.querySelector('#form-submit')!.addEventListener('click', () => {
-      const wInput = formEl.querySelector<HTMLInputElement>('#weight-input')!;
-      const w = parseFloat(wInput.value);
-      if (isNaN(w) || w < 1 || w > 999) {
-        wInput.style.outline = '2px solid var(--error-color, #ef5350)';
-        wInput.focus();
-        return;
-      }
-      const valueLbs = unit === 'kg' ? Math.round(w * 2.20462 * 10) / 10 : w;
-      submitEdit(card, { value: valueLbs });
+      const valueLbs = readWeightLbs(formEl.querySelector<HTMLInputElement>('#weight-input')!, unit);
+      if (valueLbs === null) return;
+      /* note is always sent: an empty string clears the note */
+      submitEdit(card, { value: valueLbs, note: readTrimmed(formEl, '#backdate-note') });
     });
   } else {
     formEl.innerHTML = `
         <div class="form-title">${meta.emoji} ${T('form.edit_title', { label: _escapeHTML(meta.label) })}</div>
-        <div id="time-chooser-slot"></div>
-        <div class="form-field">
-          <label class="form-label" for="backdate-note">${T('form.note_optional')}</label>
-          <input type="text" id="backdate-note" placeholder="${_escapeHTML(T('form.note_placeholder'))}" value="${_escapeHTML(note || '')}" />
-        </div>
+        <div id="time-chooser-slot"></div>${noteFieldHTML('backdate-note', note || '')}
         <div class="form-error" id="form-error" role="alert"></div>
         <div class="form-actions">
           <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
@@ -221,8 +184,15 @@ export function submitBackdate(
 }
 
 /* ── Submit weight ─────────────────────────────────────────────────── */
-export function submitWeight(card: PawsistantCard, btn: HTMLButtonElement, value: number): void {
-  logEvent(card._hass!, card._config.dog, 'weight', { value })
+export function submitWeight(
+  card: PawsistantCard,
+  btn: HTMLButtonElement,
+  value: number,
+  note?: string,
+): void {
+  const extra: Record<string, unknown> = { value };
+  if (note) extra['note'] = note;
+  logEvent(card._hass!, card._config.dog, 'weight', extra)
     .then(() => {
       card._showSuccessFlash(btn);
       card._setTimeout(() => {

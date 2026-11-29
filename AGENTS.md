@@ -20,6 +20,13 @@
 - **An action that deletes data or is hard to reverse asks first, through `confirmDestructive`** (`frontend/src/confirm-dialog.ts`, texts in `confirm-texts.ts`). There is no undo. Put the item's name in the title and the action word on the button. Do not ask for a reversible or high-frequency action (a log tap, a stock step).
 - `frontend/test/destructive-scan-parity.test.js` fails on a call of a `delete…`, `remove…` or `clear…` function outside `confirmDestructive`. An exception needs an `ALLOW` entry with a reason.
 
+## Code duplication
+
+- **We prefer less code duplication.** Before you add code, search for code that already does the same thing. Reuse it.
+- **A difference between two similar pieces of code is a signal.** When you find a gap (for example, one form has a field and its twin has not), search for the duplication behind it. Fix the gap and do the refactoring in the same change: move the shared part to one place that both callers use. Do not patch only the one copy.
+- Example: the main card forms (`forms.ts`) and the button card forms (`standalone-forms.ts`) show the same fields. Build each field in `frontend/src/form-fields.ts`, once, and pass the element id from the caller. A new form field goes in that file.
+- Add a test for the shared piece (see `frontend/test/form-fields.test.js`).
+
 ## Project Structure
 
 - **Domain:** `pawsistant` (renamed from `doglog` in March 2026)
