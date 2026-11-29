@@ -15,6 +15,7 @@ import { badgeHTML, showToast, stockOf, supplyRows, openSuppliesDialog, toastTex
 import type { Stock } from './supply';
 import { findEntitiesByDog, stateNum, stateAttr, toDisplayWeight, _escapeHTML, getDogId, dogNamesFromHass } from './utils';
 import { renderPawsistantButton } from './button';
+import { closeConfirm } from './confirm-dialog';
 import { openBackdateForm, openWeightForm } from './standalone-forms';
 import { displayLabel, ensureTimelineStyles } from './timeline-render';
 import { createEventLog } from './standalone-timeline';
@@ -54,7 +55,7 @@ export class PawsistantButtonCard extends HTMLElement {
     onSaved: () => {
       const log = this._eventLogHandle;
       if (log) void log.refresh();
-      else this._pending.clearSaved();
+      else this._pending.dropSaved();
     },
   });
   /** The toast after a log, kept here so a re-render can draw it again. */
@@ -768,6 +769,7 @@ export class PawsistantButtonCard extends HTMLElement {
       clearTimeout(id);
     }
     this._timers = [];
+    closeConfirm();
     this._cleanupButtons();
     if (this._formCleanup) {
       this._formCleanup();

@@ -7,6 +7,13 @@ All notable changes to Pawsistant will be documented in this file.
 ### Added
 - **Pending log entries.** A new entry shows in the log at once as a faded "Saving…" row, and turns solid when Home Assistant answers. After 15 seconds without an answer, or on an error, the row says "Not saved yet" with Retry and Discard; a button tap now sends the phone time, so a retry keeps it.
 
+### Changed
+- **Every delete asks first, in one dialog.** Deleting a log entry or an event type, and
+  clearing the supply of an event type, now opens a dialog that names the item and says
+  what stays. The button names the action, and Cancel is the default.
+- **Weight entries have a note.** The weight forms on both cards now have a note field,
+  as all other event types do. The edit form shows the saved note and keeps it.
+
 ## [2.25.1] - 2026-11-07
 
 ### Fixed

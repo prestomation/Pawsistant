@@ -104,7 +104,7 @@ export class PendingLog {
    * Drop the saved entries. The card calls this after the list is loaded again, with the
    * ids of the loaded events: a solid row stays until the list has its event.
    */
-  clearSaved(loadedIds?: Iterable<string>): void {
+  dropSaved(loadedIds?: Iterable<string>): void {
     const ids = loadedIds ? new Set(loadedIds) : null;
     this.slots = this.slots.filter(
       (s) => s.entry.state !== 'saved' || (ids !== null && !!s.entry.eventId && !ids.has(s.entry.eventId)),

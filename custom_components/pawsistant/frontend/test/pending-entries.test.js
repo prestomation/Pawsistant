@@ -158,14 +158,14 @@ describe('PendingLog — answers', () => {
     expect(saved).toHaveBeenCalledTimes(1);
   });
 
-  it('clearSaved drops solid rows only', async () => {
+  it('dropSaved drops solid rows only', async () => {
     const net = makeNet();
     const { log } = makeLog(net);
     log.add(spec());
     log.add(spec({ type: 'poop' }));
     net.answer(0);
     await flush();
-    log.clearSaved();
+    log.dropSaved();
     expect(log.entries.map((e) => e.type)).toEqual(['poop']);
   });
 });

@@ -234,7 +234,7 @@ def plan_links(
     """The ``set_task_consumable`` calls that make each care task match its supply.
 
     A care schedule's task takes its event type's supply amount on each completion,
-    so Home Keeper draws the stock whether the dose is logged here or ticked in Home
+    so Home Keeper draws the stock whether the dose is logged here or checked in Home
     Keeper. A task whose event type has no supply loses a link it has. A task that
     already matches gets no call.
     """
