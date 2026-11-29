@@ -31,6 +31,10 @@ export const tr: Dict = {
   'timeline.aria.delete_event': '{time} saatindeki {type} olayını sil',
   'timeline.aria.edit_event_title': 'Olayı düzenle',
   'timeline.aria.delete_event_title': 'Olayı sil',
+  'pending.saving': 'Kaydediliyor…',
+  'pending.failed': 'Henüz kaydedilmedi',
+  'pending.retry': 'Yeniden dene',
+  'pending.discard': 'Vazgeç',
 
   'button.aria.log_weight': 'Kilo kaydet',
   'button.aria.log_event': '{label} kaydet. Şimdi kaydetmek için basılı tutun.',

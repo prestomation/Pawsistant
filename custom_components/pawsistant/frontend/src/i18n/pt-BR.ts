@@ -31,6 +31,10 @@ export const ptBR: Dict = {
   'timeline.aria.delete_event': 'Excluir evento {type} às {time}',
   'timeline.aria.edit_event_title': 'Editar evento',
   'timeline.aria.delete_event_title': 'Excluir evento',
+  'pending.saving': 'Salvando…',
+  'pending.failed': 'Ainda não salvo',
+  'pending.retry': 'Tentar de novo',
+  'pending.discard': 'Descartar',
 
   'button.aria.log_weight': 'Registrar peso',
   'button.aria.log_event': 'Registrar {label}. Mantenha pressionado para registrar agora.',

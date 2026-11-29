@@ -31,6 +31,10 @@ export const sv: Dict = {
   'timeline.aria.delete_event': 'Ta bort {type}-händelse kl. {time}',
   'timeline.aria.edit_event_title': 'Redigera händelse',
   'timeline.aria.delete_event_title': 'Ta bort händelse',
+  'pending.saving': 'Sparar…',
+  'pending.failed': 'Inte sparad än',
+  'pending.retry': 'Försök igen',
+  'pending.discard': 'Förkasta',
 
   'button.aria.log_weight': 'Logga vikt',
   'button.aria.log_event': 'Logga {label}. Håll in för att logga nu.',

@@ -13,6 +13,42 @@ interface LongPressBtn extends HTMLButtonElement {
   _longPressCleanup?: () => void;
 }
 
+/** Wire the buttons of the log rows (edit, delete, Retry, Discard). Used on each draw of the log. */
+export function bindTimelineButtons(card: PawsistantCard, root: ParentNode): void {
+  /* A delete asks first, in the shared dialog. */
+  root.querySelectorAll<HTMLButtonElement>('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const eventId = btn.dataset.id;
+      if (!eventId) return;
+      card._askDeleteEvent(eventId, btn);
+    });
+  });
+
+  /* Edit button on event rows */
+  root.querySelectorAll<HTMLButtonElement>('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const row = btn.closest<HTMLElement>('.event-row');
+      if (!row) return;
+      const eventType = row.dataset.type;
+      const timestamp = row.dataset.timestamp;
+      const note = row.dataset.note;
+      const value = row.dataset.value;
+      const eventId = row.dataset.id;
+      openEditForm(card, eventType, timestamp, note, value, eventId);
+    });
+  });
+
+  /* Pending rows */
+  root.querySelectorAll<HTMLButtonElement>('.retry-btn').forEach(btn => {
+    btn.addEventListener('click', () => card._pending.retry(btn.dataset.pendingId || ''));
+  });
+  root.querySelectorAll<HTMLButtonElement>('.discard-btn').forEach(btn => {
+    btn.addEventListener('click', () => card._pending.discard(btn.dataset.pendingId || ''));
+  });
+}
+
 export function bindEvents(card: PawsistantCard, root: ShadowRoot): void {
 
   root.querySelectorAll<LongPressBtn>('.log-btn').forEach(btn => {
@@ -69,30 +105,7 @@ export function bindEvents(card: PawsistantCard, root: ShadowRoot): void {
     });
   });
 
-  /* A delete asks first, in the shared dialog. */
-  root.querySelectorAll<HTMLButtonElement>('.delete-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const eventId = btn.dataset.id;
-      if (!eventId) return;
-      card._askDeleteEvent(eventId, btn);
-    });
-  });
-
-  /* Edit button on event rows */
-  root.querySelectorAll<HTMLButtonElement>('.edit-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const row = btn.closest<HTMLElement>('.event-row');
-      if (!row) return;
-      const eventType = row.dataset.type;
-      const timestamp = row.dataset.timestamp;
-      const note = row.dataset.note;
-      const value = row.dataset.value;
-      const eventId = row.dataset.id;
-      openEditForm(card, eventType, timestamp, note, value, eventId);
-    });
-  });
+  bindTimelineButtons(card, root);
 
   /* Load more button — click is fallback, IntersectionObserver auto-triggers */
   const loadMoreBtn = root.querySelector('#load-more-btn');
