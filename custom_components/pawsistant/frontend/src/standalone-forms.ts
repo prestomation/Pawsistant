@@ -9,6 +9,7 @@ import type { HomeAssistant, EventMeta, BackdateFormResult, WeightFormResult, Ed
 import { logEvent, logEventWithId, updateEvent } from './services';
 import { addStockLine, stockOf } from './supply';
 import { mountTimeChooser } from './time-chooser';
+import { noteFieldHTML, weightFieldHTML, lbsToDisplay, readWeightLbs, readTrimmed } from './form-fields';
 import { _escapeHTML, toDisplayWeight } from './utils';
 import { T } from './i18n';
 
@@ -199,7 +200,7 @@ export function openBackdateForm(opts: BackdateFormOptions): Promise<BackdateFor
     });
 
     formWrap.querySelector('#pbc-form-submit')!.addEventListener('click', () => {
-      const note = formWrap.querySelector<HTMLInputElement>('#pbc-backdate-note')!.value.trim();
+      const note = readTrimmed(formWrap, '#pbc-backdate-note');
       const timestamp = chooser.getTimestamp();
 
       const extra: Record<string, unknown> = { timestamp };
@@ -227,16 +228,6 @@ export function openBackdateForm(opts: BackdateFormOptions): Promise<BackdateFor
   });
 }
 
-/* ── Shared note field ─────────────────────────────────────────────── */
-/* Every form (weight included) uses this one piece, so they cannot drift apart. */
-function noteFieldHTML(id: string, note = ''): string {
-  return `
-      <div class="form-field">
-        <label class="form-label" for="${id}">${T('form.note_optional')}</label>
-        <input type="text" id="${id}" placeholder="${_escapeHTML(T('form.note_placeholder'))}" value="${_escapeHTML(note)}" />
-      </div>`;
-}
-
 /* ── Weight form ───────────────────────────────────────────────────── */
 
 interface WeightFormOptions {
@@ -260,16 +251,7 @@ export function openWeightForm(opts: WeightFormOptions): Promise<WeightFormResul
   formWrap.className = 'inline-form';
   formWrap.innerHTML = `
     <div class="form-title">\u2696\uFE0F ${T('form.log_weight_title')}</div>
-    <div class="form-field">
-      <label class="form-label" for="pbc-weight-input">${T('form.weight_label', { unit: _escapeHTML(displayUnit) })}</label>
-      <div class="weight-input-row">
-        <input type="number" id="pbc-weight-input" min="1" max="999" step="0.1"
-          inputmode="decimal"
-          value="${currentWeight !== null ? currentWeight : ''}"
-          placeholder="0.0" />
-        <span class="weight-unit">${_escapeHTML(displayUnit)}</span>
-      </div>
-    </div>${noteFieldHTML('pbc-weight-note')}
+    ${weightFieldHTML('pbc-weight-input', displayUnit, currentWeight)}${noteFieldHTML('pbc-weight-note')}
     <div class="form-error" id="pbc-form-error" role="alert"></div>
     <div class="form-actions">
       <button class="btn-cancel" id="pbc-form-cancel">${T('form.cancel')}</button>
@@ -289,17 +271,10 @@ export function openWeightForm(opts: WeightFormOptions): Promise<WeightFormResul
     });
 
     formWrap.querySelector('#pbc-form-submit')!.addEventListener('click', () => {
-      const weightInput = formWrap.querySelector<HTMLInputElement>('#pbc-weight-input')!;
-      const value = parseFloat(weightInput.value);
-      if (isNaN(value) || value < 1 || value > 999) {
-        weightInput.style.outline = '2px solid var(--error-color, #ef5350)';
-        weightInput.focus();
-        return;
-      }
-      // Convert kg to lbs for storage if needed
-      const valueLbs = displayUnit === 'kg' ? Math.round(value * 2.20462 * 10) / 10 : value;
-
-      const note = formWrap.querySelector<HTMLInputElement>('#pbc-weight-note')!.value.trim();
+      // The store keeps pounds, so the value comes back converted from kg
+      const valueLbs = readWeightLbs(formWrap.querySelector<HTMLInputElement>('#pbc-weight-input')!, displayUnit);
+      if (valueLbs === null) return;
+      const note = readTrimmed(formWrap, '#pbc-weight-note');
       const extra: Record<string, unknown> = { value: valueLbs };
       if (note) extra['note'] = note;
 
@@ -350,21 +325,9 @@ export function openEditForm(opts: EditFormOptions): Promise<EditFormResult | nu
   formWrap.className = 'inline-form';
 
   if (isWeight) {
-    const displayVal = opts.value
-      ? (displayUnit === 'kg' ? Math.round(Number(opts.value) / 2.20462 * 10) / 10 : opts.value)
-      : '';
     formWrap.innerHTML = `
       <div class="form-title">⚖️ ${T('form.edit_weight_title')}</div>
-      <div class="form-field">
-        <label class="form-label" for="pbc-edit-weight-input">${T('form.weight_label', { unit: _escapeHTML(displayUnit) })}</label>
-        <div class="weight-input-row">
-          <input type="number" id="pbc-edit-weight-input" min="1" max="999" step="0.1"
-            inputmode="decimal"
-            value="${displayVal}"
-            placeholder="0.0" />
-          <span class="weight-unit">${_escapeHTML(displayUnit)}</span>
-        </div>
-      </div>${noteFieldHTML('pbc-edit-note', opts.note)}
+      ${weightFieldHTML('pbc-edit-weight-input', displayUnit, lbsToDisplay(opts.value, displayUnit))}${noteFieldHTML('pbc-edit-note', opts.note)}
       <div class="form-error" id="pbc-edit-form-error" role="alert"></div>
       <div class="form-actions">
         <button class="btn-cancel" id="pbc-edit-form-cancel">${T('form.cancel')}</button>
@@ -412,25 +375,17 @@ ${noteFieldHTML('pbc-edit-note', opts.note)}
 
     formWrap.querySelector('#pbc-edit-form-submit')!.addEventListener('click', () => {
       if (isWeight) {
-        const weightInput = formWrap.querySelector<HTMLInputElement>('#pbc-edit-weight-input')!;
-        const value = parseFloat(weightInput.value);
-        if (isNaN(value) || value < 1 || value > 999) {
-          weightInput.style.outline = '2px solid var(--error-color, #ef5350)';
-          weightInput.focus();
-          return;
-        }
-        // Convert kg to lbs for storage if needed
-        const valueLbs = displayUnit === 'kg' ? Math.round(value * 2.20462 * 10) / 10 : value;
+        const valueLbs = readWeightLbs(formWrap.querySelector<HTMLInputElement>('#pbc-edit-weight-input')!, displayUnit);
+        if (valueLbs === null) return;
         // note is always sent — empty string clears an existing note
-        const weightNote = formWrap.querySelector<HTMLInputElement>('#pbc-edit-note')!.value.trim();
-        updateEvent(hass, eventId, { value: valueLbs, note: weightNote })
+        updateEvent(hass, eventId, { value: valueLbs, note: readTrimmed(formWrap, '#pbc-edit-note') })
           .then(() => resolve({ cleanup }))
           .catch((err) => {
             showError();
             console.error('[pawsistant-button-card] update weight failed:', err);
           });
       } else {
-        const note = formWrap.querySelector<HTMLInputElement>('#pbc-edit-note')!.value.trim();
+        const note = readTrimmed(formWrap, '#pbc-edit-note');
         const timestamp = chooser!.getTimestamp();
         // note is always sent — empty string clears an existing note
         updateEvent(hass, eventId, { timestamp, note })
