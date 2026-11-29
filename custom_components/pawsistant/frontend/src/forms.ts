@@ -46,7 +46,7 @@ export function openBackdateForm(
 
   formEl.querySelector('#form-cancel')!.addEventListener('click', () => closeForm(card));
   formEl.querySelector('#form-submit')!.addEventListener('click', () => {
-    const note = formEl.querySelector<HTMLInputElement>('#backdate-note')!.value.trim();
+    const note = readTrimmed(formEl, '#backdate-note');
     const timestamp = chooser.getTimestamp();
     submitBackdate(card, activeBtn || null, type || '', timestamp, note || undefined);
   });
@@ -142,7 +142,7 @@ export function openEditForm(
 
     formEl.querySelector('#form-cancel')!.addEventListener('click', () => closeForm(card));
     formEl.querySelector('#form-submit')!.addEventListener('click', () => {
-      const noteVal = formEl.querySelector<HTMLInputElement>('#backdate-note')!.value.trim();
+      const noteVal = readTrimmed(formEl, '#backdate-note');
       const ts = chooser.getTimestamp();
       const updates: Record<string, unknown> = { timestamp: ts };
       if (noteVal) updates['note'] = noteVal;
