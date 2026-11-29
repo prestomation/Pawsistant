@@ -174,11 +174,7 @@ export function openBackdateForm(opts: BackdateFormOptions): Promise<BackdateFor
   formWrap.className = 'inline-form';
   formWrap.innerHTML = `
     <div class="form-title">${meta.emoji} ${T('form.log_title', { label: _escapeHTML(meta.label) })}</div>
-    <div id="pbc-time-chooser-slot"></div>
-    <div class="form-field">
-      <label class="form-label" for="pbc-backdate-note">${T('form.note_optional')}</label>
-      <input type="text" id="pbc-backdate-note" placeholder="${T('form.note_placeholder')}" />
-    </div>
+    <div id="pbc-time-chooser-slot"></div>${noteFieldHTML('pbc-backdate-note')}
     <div class="form-error" id="pbc-form-error" role="alert"></div>
     <div class="form-actions">
       <button class="btn-cancel" id="pbc-form-cancel">${T('form.cancel')}</button>
