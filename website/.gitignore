@@ -8,6 +8,9 @@
 .docusaurus
 .cache-loader
 
+# Guide images, copied from the capture output at build time (see scripts/sync-assets.mjs)
+/static/img/screenshots
+
 # Generated from canonical Markdown at build/start time (see scripts/sync-docs.mjs)
 /docs/guide
 /docs/release-notes.md

@@ -18,6 +18,8 @@ Each button of the card or of the button card is 1 event type.
 | Tap | Opens the log form. Select **Log Event** to save |
 | Hold for half a second | Logs the event at once, at the current time |
 
+![The log form with the time slider and a note](../../images/log-form.png)
+
 A button that has a metric shows it in a badge. The metrics are the count of today, the
 days since the last event, the hours since the last event and the last value.
 
@@ -29,9 +31,13 @@ The log form has a time control.
 - **Earlier date…** shows a date and time input for an older time.
 - **Use slider** goes back to the slider.
 
+![The date and time input of the log form](../../images/log-form-date.png)
+
 A time in the future is not allowed. The form can also take a note.
 
 ## Log a weight
+
+![The weight form with a note](../../images/weight-form.png)
 
 A tap on the weight button opens a form with a weight field and a note field. A hold
 logs nothing, because a weight needs a number.
@@ -59,11 +65,15 @@ A pending entry exists only in the browser. If you close the page, a pending ent
 Each row of the event log has an edit button. The form can change the time and the note.
 For a weight, it can also change the value. It cannot change the event type.
 
+![The edit form of an event](../../images/edit-form.png)
+
 ## Delete an event
 
 Each row of the event log has a delete button. The button opens a dialog that names the
 event, with its time and note. The event is deleted only after you select **Delete entry**.
 Cancel, the Escape key and a tap outside the dialog close it with no change.
+
+![The dialog that asks before a delete](../../images/delete-confirm.png)
 
 A delete cannot be undone. If the event used a supply, the delete gives the stock back.
 If the event was logged for a care schedule, the delete also removes the completion

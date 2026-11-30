@@ -10,6 +10,15 @@ on:
       - 'CHANGELOG.md'
       - 'docs/**'
       - '.github/workflows/docs-preview.yml'
+      # The guide images: the docs build runs the captures (ci/capture-docs.sh), so a
+      # change to the card, the captures, the fixture or the capture tools changes them.
+      - 'custom_components/pawsistant/frontend/src/**'
+      - 'tests/e2e/**'
+      - 'tests/integration/ha_config/**'
+      - 'ci/check_images.py'
+      - 'ci/capture-docs.sh'
+      - 'ci/reset-e2e-ha.sh'
+      - '.github/actions/docs-shots/**'
 
 # Previews deploy to pr-preview/pr-<n>/ on the gh-pages branch and two sticky
 # comments are posted on the PR: the preview URL (pr-preview-action) and a list
@@ -28,15 +37,74 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Build: the job name stays `preview`, so a build failure still shows as the
-  # `preview` check.
-  preview:
+  # Decide if the guide images must be made again: only when the PR changes a file
+  # that can change them. Else the preview is built with no screenshots.
+  scope:
     runs-on: ubuntu-latest
-    # Forked PRs cannot get a preview (no write token for `publish`); skip them
-    # gracefully. A closed PR has nothing to build; `publish` removes the preview.
     if: >
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.action != 'closed'
+    permissions:
+      contents: read
+    outputs:
+      capture: ${{ steps.scope.outputs.capture }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find the files that change the guide images
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE_SHA"...HEAD | grep -qE \
+            '^(custom_components/pawsistant/frontend/src/|docs/guide/|docs/image-manifest\.json$|tests/e2e/|tests/integration/ha_config/|ci/(check_images\.py|capture-docs\.sh|reset-e2e-ha\.sh)$|\.github/actions/docs-shots/)'; then
+            echo "capture=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "capture=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The guide images, made by this PR's captures. 1 job. The guide has 1 capture file, so
+  # shards would repeat the setup for no gain.
+  shots:
+    needs: scope
+    if: needs.scope.outputs.capture == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run the guide captures
+        uses: ./.github/actions/docs-shots
+        with:
+          out-dir: ${{ runner.temp }}/docs-shots
+          trace-artifact: docs-shots-traces
+      - name: Upload the guide images
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-shots
+          path: ${{ runner.temp }}/docs-shots
+          retention-days: 1
+          if-no-files-found: error
+
+  # Build: the job name stays `preview`, so a build failure still shows as the
+  # `preview` check.
+  preview:
+    needs: [scope, shots]
+    runs-on: ubuntu-latest
+    # Forked PRs cannot get a preview (no write token for `publish`); skip them
+    # gracefully. A closed PR has nothing to build; `publish` removes the preview.
+    # `shots` is skipped when the PR changes no file that changes the guide images.
+    if: >
+      !cancelled() &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.action != 'closed' &&
+      needs.scope.result == 'success' &&
+      (needs.shots.result == 'success' || needs.shots.result == 'skipped')
     permissions:
       contents: read
     outputs:
@@ -60,6 +128,19 @@ jobs:
         working-directory: website
         run: npm ci --ignore-scripts
 
+      - name: Download the guide images
+        if: needs.scope.outputs.capture == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: docs-shots
+          path: ${{ runner.temp }}/docs-shots
+
+      - name: Check that each guide image is there
+        if: needs.scope.outputs.capture == 'true'
+        run: |
+          python3 ci/check_images.py --produced "$RUNNER_TEMP/docs-shots"
+          echo "DOCS_SHOT_DIR=$RUNNER_TEMP/docs-shots" >> "$GITHUB_ENV"
+
       - name: Build
         working-directory: website
         env:
@@ -77,6 +158,10 @@ jobs:
           mkdir -p _changed_pages
           CHANGED_FILES="$(cat /tmp/changed.txt)" \
             node website/scripts/changed-pages.mjs > _changed_pages/changed-pages.md
+          if [ "${{ needs.scope.outputs.capture }}" != "true" ]; then
+            printf '\n_This PR changes no file that changes the guide images, so this preview has no screenshots._\n' \
+              >> _changed_pages/changed-pages.md
+          fi
           if grep -q '^- \[' _changed_pages/changed-pages.md; then
             echo "has_pages=true" >> "$GITHUB_OUTPUT"
           else
