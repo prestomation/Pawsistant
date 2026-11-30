@@ -55,7 +55,8 @@ missing again. It removes a log that was made for a completion that no longer ex
 
 Home Keeper locks the repeat of a task. If you change the repeat of a care schedule,
 Pawsistant replaces the task at the next start. The new task keeps the last done date.
-The completion history of the old task is lost, and all logs stay in the log of the pet. A change of the name of a pet or an activity does not replace the task.
+The completion history of the old task is lost, and all logs stay in the log of the pet.
+A change of the name of a pet or an activity does not replace the task.
 
 ## Supplies
 

@@ -42,7 +42,8 @@ Every sensor has these attributes:
 | `shown_types` | The shown types, if you set them |
 
 A Most Recent sensor has `event_id`, and `note` and `value` if the last event has them.
-A Days Since sensor has `event_id` and `note`. The Recent Timeline sensor has `events`, a list of the events of
+A Days Since sensor has `event_id` and `note`.
+The Recent Timeline sensor has `events`, a list of the events of
 the last 24 hours. It also has `daily_counts`, `days_since` and `last_event_ts`, each keyed
 by event type.
 
