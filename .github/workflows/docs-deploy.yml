@@ -57,7 +57,7 @@ jobs:
 
       - name: Install
         working-directory: website
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Extract version
         id: version

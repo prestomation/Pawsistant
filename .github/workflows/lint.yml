@@ -44,6 +44,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install PyYAML
+      - run: pip install PyYAML==6.0.2
       - name: Check the docs (drift, coverage, length, history, links)
         run: python3 ci/docs.py check --base origin/${{ github.base_ref || 'main' }}
