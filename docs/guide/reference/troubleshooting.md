@@ -50,5 +50,5 @@ The card shows **Not saved yet** if Home Assistant did not answer in 15 seconds.
 
 ## A new pet has no sensors
 
-After the integration adds a pet, it reloads. If the sensors still do not appear, reload
-it by hand in **Settings**, **Devices & services**, **Pawsistant**.
+If the sensors of a new pet do not appear after the reload that follows, reload the
+integration by hand in **Settings**, **Devices & services**, **Pawsistant**.
