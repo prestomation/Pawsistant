@@ -23,8 +23,8 @@ directory of Home Assistant. It uses no cloud account and no token.
 
 ## Pets
 
-Pawsistant supports more than 1 pet, and each pet has a name and an animal type. The
-animal type is `Dog` by default. Each pet is 1 device in Home Assistant.
+Each pet has a name and an animal type, and you can add many pets. The animal type is
+`Dog` by default. Each pet is 1 device in Home Assistant.
 
 ## Time
 
