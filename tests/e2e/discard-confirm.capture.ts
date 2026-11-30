@@ -37,7 +37,7 @@ for (const v of VIEWS) {
     const box = (await btn.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(700);
     await page.mouse.up();
     const row = card.locator('#timeline-body .event-row.failed').first();
     await expect(row).toContainText('Not saved yet');

@@ -218,6 +218,7 @@ export class PendingLog {
   }
 
   private settle(slot: Slot, eventId: string | null): void {
+    // Keep this check before the `slots.includes` check below: a discarded slot is not in `slots`.
     if (slot.discarded) {
       // Discard means discard: remove the event that a late answer reports.
       const hass = this.opts.getHass();
