@@ -18,7 +18,7 @@ supplies, the combined export and the companion list.
 ## Goals
 
 - **G1.** Without Home Keeper, every function of the link does nothing and raises no error.
-- **G2.** A care schedule works as 1 button. A log marks the task done, and a completion in
+- **G2.** Care schedules act as 1 button: a log marks the task done, and a completion in
   Home Keeper adds a log.
 - **G3.** An undo goes both ways. A delete of a log removes the completion, and an undo of a
   completion removes the log.
