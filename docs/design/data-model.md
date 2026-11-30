@@ -15,13 +15,13 @@ Pawsistant keeps its data in the `.storage` directory of Home Assistant. Only
 
 ## Goals
 
-- G1: A routine read touches only the file of the current year and the year before.
-- G2: A record is a plain dictionary. A sensor function reads a list of dictionaries.
-- G3: Display data of an event type is not in the events. A rename of a type changes every
+- **G1.** A routine read touches only the file of the current year and the year before.
+- **G2.** A record is a plain dictionary. A sensor function reads a list of dictionaries.
+- **G3.** Display data of an event type is not in the events. A rename of a type changes every
   past event with no data change.
-- G4: Weight, medicine and vaccine events stay for good. Other events are pruned.
-- G5: An export and an import of the same file twice make no duplicate.
-- G6: The import and export code has no Home Assistant import, so a test runs it alone.
+- **G4.** Weight, medicine and vaccine events stay for good. Other events are pruned.
+- **G5.** An export and an import of the same file twice make no duplicate.
+- **G6.** The import and export code has no Home Assistant import, so a test runs it alone.
 
 ## Non-goals
 
@@ -74,8 +74,8 @@ that is not a weight, a medicine or a vaccine. A year file is pruned alone.
 document with a snapshot and returns a plan with the report and every write. The store
 writes a plan only if it has no error.
 
-- A pet matches by id, then by name. A care schedule matches by id, then by pet and type.
-  An event matches by id.
+- Matching: a pet by id, then by name. A care schedule by id, then by pet and type.
+  An event by id.
 - A record that is not in the document stays.
 - A document with a format number higher than the code is refused.
 - A care schedule is exported with no `task_id`. The Home Keeper link makes the task again.

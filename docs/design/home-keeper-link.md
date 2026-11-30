@@ -17,14 +17,14 @@ supplies, the combined export and the companion list.
 
 ## Goals
 
-- G1: Without Home Keeper, every function of the link does nothing and raises no error.
-- G2: A care schedule works as 1 button. A log marks the task done. A completion in Home
-  Keeper adds a log.
-- G3: An undo goes both ways. A delete of a log removes the completion, and an undo of a
+- **G1.** Without Home Keeper, every function of the link does nothing and raises no error.
+- **G2.** A care schedule works as 1 button. A log marks the task done, and a completion in
+  Home Keeper adds a log.
+- **G3.** An undo goes both ways. A delete of a log removes the completion, and an undo of a
   completion removes the log.
-- G4: Pawsistant changes only what it made. It never deletes a log that the user made.
-- G5: The user owns every count of a supply. Pawsistant owns the appliance name and parts.
-- G6: All Home Keeper calls are in `care_link.py` and `supply_link.py`.
+- **G4.** Pawsistant changes only what it made. It never deletes a log that the user made.
+- **G5.** The user owns every count of a supply. Pawsistant owns the appliance name and parts.
+- **G6.** All Home Keeper calls are in `care_link.py` and `supply_link.py`.
 
 ## Non-goals
 
@@ -36,8 +36,8 @@ supplies, the combined export and the companion list.
 ### Care schedules
 
 The user adds a care schedule in the options flow, for a pet and an event type.
-The recurrence is floating or fixed. A floating one repeats after each completion, in
-days, weeks or months. A fixed one repeats on a calendar frequency from an anchor.
+The recurrence is floating or fixed. Floating repeats after each completion, in days,
+weeks or months. Fixed repeats on a calendar frequency from an anchor.
 `create_task` makes the Home Keeper task on the device of the pet.
 The schedule stores the `task_id`.
 

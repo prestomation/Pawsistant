@@ -15,14 +15,14 @@ integration serves the bundle at `/pawsistant/pawsistant-card.js`.
 
 ## Goals
 
-- G1: The card never builds an entity id from a pet name. It finds the entities of a pet by
+- **G1.** The card never builds an entity id from a pet name. It finds the entities of a pet by
   the `dog` attribute, and an `*_entity` option of the config wins.
-- G2: The cards write only through the services of the integration.
-- G3: Every user text goes through the `T` function, so each locale can translate it.
-- G4: Every delete asks first, in 1 dialog, and the dialog names the item.
-- G5: A log that Home Assistant has not saved is visible and can be retried.
-- G6: User content is escaped before it enters `innerHTML`.
-- G7: The card uses the CSS variables of Home Assistant, so a theme and a dark mode work.
+- **G2.** The cards write only through the services of the integration.
+- **G3.** Every user text goes through the `T` function, so each locale can translate it.
+- **G4.** Every delete asks first. The 1 dialog names the item.
+- **G5.** A log that Home Assistant has not saved is visible and can be retried.
+- **G6.** User content is escaped before it enters `innerHTML`.
+- **G7.** The card uses the CSS variables of Home Assistant, so a theme and a dark mode work.
 
 ## Non-goals
 

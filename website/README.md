@@ -54,14 +54,14 @@ npm run typecheck
 ## Deployment
 
 - **`docs-deploy.yml`** is a reusable workflow (`workflow_call`). The `deploy-docs` job
-  in `release.yml` calls it after a stable release. It checks out the release tag from
-  the `ref` input, sets `DOCS_VERSION` from `manifest.json` (the version badge in the
-  navbar), and publishes to the root of the `gh-pages` branch.
+  in `release.yml` calls it after a stable release. The workflow builds the release tag
+  from the `ref` input. `DOCS_VERSION` comes from `manifest.json` and shows as the version
+  badge in the navbar. The site goes to the root of the `gh-pages` branch.
   - It does not use the `release: [released]` event. `release.yml` creates the release
     with the default `GITHUB_TOKEN`, and an event from `GITHUB_TOKEN` never starts a new
     workflow run. A direct call runs in the same run.
-  - `workflow_dispatch` is available for a manual deploy. Pass a `ref` (for example
-    `v2.25.1`) to build a release tag, or leave it empty to build the branch HEAD.
+  - `workflow_dispatch` is available for a manual deploy. Pass a `ref` such as
+    `v2.25.1` to build a release tag, or leave it empty to build the branch HEAD.
   - The site URL takes the repository name, so a fork needs no change to the workflow.
 - **`docs-preview.yml`** runs on PRs that change `website/**`, `CHANGELOG.md`, or
   `docs/**`. It publishes a preview under `pr-preview/pr-<n>/` on the `gh-pages` branch
@@ -70,7 +70,7 @@ npm run typecheck
   source-to-page map, `scripts/doc-map.mjs`, that `sync-docs.mjs` uses. The preview is
   deleted when the PR closes.
 
-Both workflows publish to the `gh-pages` branch. Thus GitHub Pages must be set to
+Both workflows publish to the `gh-pages` branch. So GitHub Pages must be set to
 "Deploy from a branch", branch `gh-pages`, folder `/ (root)`, in the repository
 settings. The production deploy uses `clean-exclude: pr-preview/ next/`, so it never
 deletes open previews.
