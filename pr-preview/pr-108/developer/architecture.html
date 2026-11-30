@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Architecture | Pawsistant</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/img/logo.png"><meta data-rh="true" name="twitter:image" content="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/img/logo.png"><meta data-rh="true" property="og:url" content="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/architecture"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-developer-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-developer-current"><meta data-rh="true" property="og:title" content="Architecture | Pawsistant"><meta data-rh="true" name="description" content="Pawsistant is a Home Assistant integration with domain pawsistant. It records the"><meta data-rh="true" property="og:description" content="Pawsistant is a Home Assistant integration with domain pawsistant. It records the"><link data-rh="true" rel="icon" href="/Pawsistant/pr-preview/pr-108/img/favicon.png"><link data-rh="true" rel="canonical" href="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/architecture"><link data-rh="true" rel="alternate" href="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/architecture" hreflang="en"><link data-rh="true" rel="alternate" href="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/architecture" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Architecture","item":"https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/architecture"}]}</script><link rel="stylesheet" href="/Pawsistant/pr-preview/pr-108/assets/css/styles.556aa67a.css">
-<script src="/Pawsistant/pr-preview/pr-108/assets/js/runtime~main.546f2ff2.js" defer="defer"></script>
+<script src="/Pawsistant/pr-preview/pr-108/assets/js/runtime~main.b3180d04.js" defer="defer"></script>
 <script src="/Pawsistant/pr-preview/pr-108/assets/js/main.5611b320.js" defer="defer"></script>
 </head>
 <body>
@@ -16,15 +16,15 @@ events of a pet, such as a walk or a meal. It stores them on the Home Assistant 
 It adds sensors, 14 services, 1 websocket command and 2 dashboard cards.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="goals">Goals<a href="#goals" class="hash-link" aria-label="Direct link to Goals" title="Direct link to Goals" translate="no">​</a></h2>
 <ul>
-<li class="">G1: All data stays on the Home Assistant instance. The integration needs no cloud
+<li class=""><strong>G1.</strong> All data stays on the Home Assistant instance. The integration needs no cloud
 account and no token.</li>
-<li class="">G2: A log is a write to the store, then a refresh. Every sensor and card reads the
+<li class=""><strong>G2.</strong> A log is a write to the store, then a refresh. Every sensor and card reads the
 result of that write.</li>
-<li class="">G3: A card and an automation use the same services. The card has no private write path.</li>
-<li class="">G4: An entity keeps its <code>unique_id</code> when a pet is renamed, because the id comes from
+<li class=""><strong>G3.</strong> A card and an automation use the same services. The card has no private write path.</li>
+<li class=""><strong>G4.</strong> An entity keeps its <code>unique_id</code> when a pet is renamed, because the id comes from
 the pet id.</li>
-<li class="">G5: Home Keeper is optional. Without it, every function of the link does nothing.</li>
-<li class="">G6: A service that changes the whole installation is for an administrator only.</li>
+<li class=""><strong>G5.</strong> Home Keeper is optional. Without it, every function of the link does nothing.</li>
+<li class=""><strong>G6.</strong> A service that changes the whole installation is for an administrator only.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="non-goals">Non-goals<a href="#non-goals" class="hash-link" aria-label="Direct link to Non-goals" title="Direct link to Non-goals" translate="no">​</a></h2>
 <ul>
@@ -150,8 +150,8 @@ diagnostics download shows the registration state.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="trade-offs">Trade-offs<a href="#trade-offs" class="hash-link" aria-label="Direct link to Trade-offs" title="Direct link to Trade-offs" translate="no">​</a></h2>
 <ul>
 <li class="">Each write refreshes the whole coordinator. This is simple, and the data is small.</li>
-<li class="">The <code>add_dog</code> service reloads the entry. The reload is slow, and it is the only way to
-add the entities of a new pet.</li>
+<li class="">The <code>add_dog</code> service reloads the entry. The reload is slow. Pawsistant creates the
+entities of a pet when it loads.</li>
 <li class="">The sensors use English names. The card translates its own text.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="one-way-doors">One-way doors<a href="#one-way-doors" class="hash-link" aria-label="Direct link to One-way doors" title="Direct link to One-way doors" translate="no">​</a></h2>

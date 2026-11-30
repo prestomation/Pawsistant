@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Home Keeper link | Pawsistant</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/img/logo.png"><meta data-rh="true" name="twitter:image" content="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/img/logo.png"><meta data-rh="true" property="og:url" content="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/home-keeper-link"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-developer-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-developer-current"><meta data-rh="true" property="og:title" content="Home Keeper link | Pawsistant"><meta data-rh="true" name="description" content="Pawsistant is a standalone integration. It does not need Home Keeper. If Home Keeper is"><meta data-rh="true" property="og:description" content="Pawsistant is a standalone integration. It does not need Home Keeper. If Home Keeper is"><link data-rh="true" rel="icon" href="/Pawsistant/pr-preview/pr-108/img/favicon.png"><link data-rh="true" rel="canonical" href="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/home-keeper-link"><link data-rh="true" rel="alternate" href="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/home-keeper-link" hreflang="en"><link data-rh="true" rel="alternate" href="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/home-keeper-link" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home Keeper link","item":"https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/home-keeper-link"}]}</script><link rel="stylesheet" href="/Pawsistant/pr-preview/pr-108/assets/css/styles.556aa67a.css">
-<script src="/Pawsistant/pr-preview/pr-108/assets/js/runtime~main.546f2ff2.js" defer="defer"></script>
+<script src="/Pawsistant/pr-preview/pr-108/assets/js/runtime~main.b3180d04.js" defer="defer"></script>
 <script src="/Pawsistant/pr-preview/pr-108/assets/js/main.5611b320.js" defer="defer"></script>
 </head>
 <body>
@@ -16,14 +16,14 @@ installed, Pawsistant uses its public services and events for 4 things: care sch
 supplies, the combined export and the companion list.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="goals">Goals<a href="#goals" class="hash-link" aria-label="Direct link to Goals" title="Direct link to Goals" translate="no">​</a></h2>
 <ul>
-<li class="">G1: Without Home Keeper, every function of the link does nothing and raises no error.</li>
-<li class="">G2: A care schedule works as 1 button. A log marks the task done. A completion in Home
-Keeper adds a log.</li>
-<li class="">G3: An undo goes both ways. A delete of a log removes the completion, and an undo of a
+<li class=""><strong>G1.</strong> Without Home Keeper, every function of the link does nothing and raises no error.</li>
+<li class=""><strong>G2.</strong> Care schedules act as 1 button: a log marks the task done, and a completion in
+Home Keeper adds a log.</li>
+<li class=""><strong>G3.</strong> An undo goes both ways. A delete of a log removes the completion, and an undo of a
 completion removes the log.</li>
-<li class="">G4: Pawsistant changes only what it made. It never deletes a log that the user made.</li>
-<li class="">G5: The user owns every count of a supply. Pawsistant owns the appliance name and parts.</li>
-<li class="">G6: All Home Keeper calls are in <code>care_link.py</code> and <code>supply_link.py</code>.</li>
+<li class=""><strong>G4.</strong> Pawsistant changes only what it made. It never deletes a log that the user made.</li>
+<li class=""><strong>G5.</strong> The user owns every count of a supply. Pawsistant owns the appliance name and parts.</li>
+<li class=""><strong>G6.</strong> All Home Keeper calls are in <code>care_link.py</code> and <code>supply_link.py</code>.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="non-goals">Non-goals<a href="#non-goals" class="hash-link" aria-label="Direct link to Non-goals" title="Direct link to Non-goals" translate="no">​</a></h2>
 <ul>
@@ -33,8 +33,8 @@ completion removes the log.</li>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="design">Design<a href="#design" class="hash-link" aria-label="Direct link to Design" title="Direct link to Design" translate="no">​</a></h2>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="care-schedules">Care schedules<a href="#care-schedules" class="hash-link" aria-label="Direct link to Care schedules" title="Direct link to Care schedules" translate="no">​</a></h3>
 <p>The user adds a care schedule in the options flow, for a pet and an event type.
-The recurrence is floating or fixed. A floating one repeats after each completion, in
-days, weeks or months. A fixed one repeats on a calendar frequency from an anchor.
+The recurrence is floating or fixed. Floating repeats after each completion, in days,
+weeks or months. Fixed repeats on a calendar frequency from an anchor.
 <code>create_task</code> makes the Home Keeper task on the device of the pet.
 The schedule stores the <code>task_id</code>.</p>
 <ul>

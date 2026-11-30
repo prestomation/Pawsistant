@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Frontend | Pawsistant</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/img/logo.png"><meta data-rh="true" name="twitter:image" content="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/img/logo.png"><meta data-rh="true" property="og:url" content="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/frontend"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-developer-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-developer-current"><meta data-rh="true" property="og:title" content="Frontend | Pawsistant"><meta data-rh="true" name="description" content="The frontend is TypeScript in custom_components/pawsistant/frontend/src. Rollup builds"><meta data-rh="true" property="og:description" content="The frontend is TypeScript in custom_components/pawsistant/frontend/src. Rollup builds"><link data-rh="true" rel="icon" href="/Pawsistant/pr-preview/pr-108/img/favicon.png"><link data-rh="true" rel="canonical" href="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/frontend"><link data-rh="true" rel="alternate" href="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/frontend" hreflang="en"><link data-rh="true" rel="alternate" href="https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/frontend" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Frontend","item":"https://prestomation.github.io/Pawsistant/pr-preview/pr-108/developer/frontend"}]}</script><link rel="stylesheet" href="/Pawsistant/pr-preview/pr-108/assets/css/styles.556aa67a.css">
-<script src="/Pawsistant/pr-preview/pr-108/assets/js/runtime~main.546f2ff2.js" defer="defer"></script>
+<script src="/Pawsistant/pr-preview/pr-108/assets/js/runtime~main.b3180d04.js" defer="defer"></script>
 <script src="/Pawsistant/pr-preview/pr-108/assets/js/main.5611b320.js" defer="defer"></script>
 </head>
 <body>
@@ -16,14 +16,14 @@ it into 1 bundle, <code>pawsistant-card.js</code>. CI builds the bundle, and git
 integration serves the bundle at <code>/pawsistant/pawsistant-card.js</code>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="goals">Goals<a href="#goals" class="hash-link" aria-label="Direct link to Goals" title="Direct link to Goals" translate="no">​</a></h2>
 <ul>
-<li class="">G1: The card never builds an entity id from a pet name. It finds the entities of a pet by
+<li class=""><strong>G1.</strong> The card never builds an entity id from a pet name. It finds the entities of a pet by
 the <code>dog</code> attribute, and an <code>*_entity</code> option of the config wins.</li>
-<li class="">G2: The cards write only through the services of the integration.</li>
-<li class="">G3: Every user text goes through the <code>T</code> function, so each locale can translate it.</li>
-<li class="">G4: Every delete asks first, in 1 dialog, and the dialog names the item.</li>
-<li class="">G5: A log that Home Assistant has not saved is visible and can be retried.</li>
-<li class="">G6: User content is escaped before it enters <code>innerHTML</code>.</li>
-<li class="">G7: The card uses the CSS variables of Home Assistant, so a theme and a dark mode work.</li>
+<li class=""><strong>G2.</strong> The cards write only through the services of the integration.</li>
+<li class=""><strong>G3.</strong> Every user text goes through the <code>T</code> function, so each locale can translate it.</li>
+<li class=""><strong>G4.</strong> Every delete asks first. The 1 dialog names the item.</li>
+<li class=""><strong>G5.</strong> A log that Home Assistant has not saved is visible and can be retried.</li>
+<li class=""><strong>G6.</strong> User content is escaped before it enters <code>innerHTML</code>.</li>
+<li class=""><strong>G7.</strong> The card uses the CSS variables of Home Assistant, so a theme and a dark mode work.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="non-goals">Non-goals<a href="#non-goals" class="hash-link" aria-label="Direct link to Non-goals" title="Direct link to Non-goals" translate="no">​</a></h2>
 <ul>
