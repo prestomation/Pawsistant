@@ -30,7 +30,8 @@ Pawsistant is in the default HACS store.
 5. Change the animal type if the pet is not a dog.
 
 Home Assistant creates the sensors of the pet. Pawsistant also adds the card as a
-Lovelace resource. To add more pets, use the options of the integration or the `pawsistant.add_dog` service.
+Lovelace resource. To add more pets, use the options of the integration or the
+`pawsistant.add_dog` service.
 
 ## Add the card
 
