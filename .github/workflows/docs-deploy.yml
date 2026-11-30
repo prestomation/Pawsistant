@@ -92,6 +92,8 @@ jobs:
           # a manual dispatch. Falls back to the default branch HEAD when no ref
           # is given (plain workflow_dispatch).
           ref: ${{ inputs.ref || github.ref }}
+          # The deploy action takes the token from its own input, so the checkout keeps none.
+          persist-credentials: false
 
       - name: Download the guide images
         if: hashFiles('docs/image-manifest.json') != ''
