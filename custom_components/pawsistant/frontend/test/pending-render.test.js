@@ -177,8 +177,48 @@ describe('main card — a tap', () => {
     card._instantLog(card.shadowRoot.querySelector('.log-btn[data-type="poop"]'), 'poop');
     await vi.advanceTimersByTimeAsync(15000);
     rows(card)[0].querySelector('.discard-btn').click();
+    // It asks first: nothing is gone yet
+    expect(document.querySelector('.pw-confirm-modal')).not.toBeNull();
+    expect(rows(card)).toHaveLength(3);
+    document.querySelector('.pw-confirm-danger').click();
     expect(rows(card)).toHaveLength(2);
     expect(card._pending.entries).toHaveLength(0);
+  });
+});
+
+describe('Discard asks first', () => {
+  async function failedMain() {
+    const net = makeHass();
+    const card = await mountMain(net);
+    card._instantLog(card.shadowRoot.querySelector('.log-btn[data-type="pee"]'), 'pee');
+    await vi.advanceTimersByTimeAsync(15000);
+    return { net, card };
+  }
+
+  it('names the entry, and Cancel keeps the row', async () => {
+    const { card } = await failedMain();
+    rows(card)[0].querySelector('.discard-btn').click();
+    const modal = document.querySelector('.pw-confirm-modal');
+    expect(modal.querySelector('.pw-confirm-title').textContent).toBe('Discard this Pee entry?');
+    expect(modal.querySelector('.pw-confirm-body').textContent).toMatch(/^Pee · .*2026/);
+    expect(modal.querySelector('.pw-confirm-danger').textContent).toBe('Discard entry');
+    modal.querySelector('.pw-confirm-btn:not(.pw-confirm-danger)').click();
+    expect(document.querySelector('.pw-confirm-modal')).toBeNull();
+    expect(card._pending.entries).toHaveLength(1);
+    expect(rows(card)).toHaveLength(2);
+  });
+
+  it('Confirm removes the row, and a late answer does not bring it back or leave an event', async () => {
+    const { net, card } = await failedMain();
+    rows(card)[0].querySelector('.discard-btn').click();
+    document.querySelector('.pw-confirm-danger').click();
+    expect(rows(card)).toHaveLength(1);
+    net.answer();
+    await settle();
+    expect(card._pending.entries).toHaveLength(0);
+    const del = net.hass.callService.mock.calls.filter((c) => c[1] === 'delete_event');
+    expect(del).toHaveLength(1);
+    expect(del[0][2].event_id).toBe('new0');
   });
 });
 
@@ -225,6 +265,22 @@ describe('button card popup', () => {
     expect(body()[0].classList.contains('pending')).toBe(false);
     expect(body()[0].classList.contains('failed')).toBe(false);
     expect(body()).toHaveLength(2);
+  });
+
+  it('Discard in the popup asks first; Confirm removes the row', async () => {
+    const net = makeHass();
+    const card = mountButton(net);
+    card._instantLog(card.shadowRoot.querySelector('.log-btn'), 'pee');
+    card._openEventLog();
+    await vi.advanceTimersByTimeAsync(15000);
+    const body = () => [...card.shadowRoot.querySelectorAll('#pbc-log-body .event-row')];
+    body()[0].querySelector('.discard-btn').click();
+    expect(card._pending.entries).toHaveLength(1);
+    document.querySelector('.pw-confirm-btn:not(.pw-confirm-danger)').click();
+    expect(card._pending.entries).toHaveLength(1);
+    body()[0].querySelector('.discard-btn').click();
+    document.querySelector('.pw-confirm-danger').click();
+    expect(card._pending.entries).toHaveLength(0);
   });
 
   it('a backdated entry closes the form at once and shows its row', async () => {

@@ -154,4 +154,7 @@ export const ko: Dict = {
   'confirm.unlink_title': '소모품 \'{supply}\' 사용을 중지할까요?',
   'confirm.unlink_confirm': '소모품 사용 중지',
   'confirm.unlink_body': '새 {type} 기록은 더 이상 이 소모품에서 차감되지 않습니다.',
+  'confirm.discard_title': '이 {type} 기록을 버릴까요?',
+  'confirm.discard_body': '아직 저장되지 않았습니다. Home Assistant에 도착했다면 삭제됩니다.',
+  'confirm.discard_confirm': '기록 버리기',
 };

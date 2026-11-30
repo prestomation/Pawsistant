@@ -154,4 +154,7 @@ export const zhHans: Dict = {
   'confirm.unlink_title': '停止使用用品“{supply}”？',
   'confirm.unlink_confirm': '停止使用用品',
   'confirm.unlink_body': '新的{type}记录不再从此用品中扣减。',
+  'confirm.discard_title': '放弃这条{type}记录?',
+  'confirm.discard_body': '它尚未保存。如果它已到达 Home Assistant,将被删除。',
+  'confirm.discard_confirm': '放弃记录',
 };

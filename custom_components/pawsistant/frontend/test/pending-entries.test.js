@@ -215,6 +215,33 @@ describe('PendingLog — Discard', () => {
     expect(log.entries).toHaveLength(0);
     expect(saved).not.toHaveBeenCalled();
   });
+
+  it('removes the event from Home Assistant when a late answer brings its id', async () => {
+    const net = makeNet();
+    const { log } = makeLog(net);
+    const entry = log.add(spec());
+    await vi.advanceTimersByTimeAsync(PENDING_TIMEOUT_MS); // "failed", the call is still open
+    log.discard(entry.id);
+    const id = net.answer();
+    await flush();
+    const deletes = net.hass.callService.mock.calls.filter((c) => c[1] === 'delete_event');
+    expect(deletes).toHaveLength(1);
+    expect(deletes[0][2]).toEqual({ event_id: id });
+  });
+
+  it('deletes nothing when the answer comes before Discard, or has no id', async () => {
+    const net = makeNet();
+    const { log } = makeLog(net);
+    const a = log.add(spec());
+    net.open[0].resolve({ response: {} }); // an older backend: no id
+    log.discard(a.id);
+    await flush();
+    const b = log.add(spec({ type: 'poop' }));
+    net.answer(1);
+    await flush();
+    log.discard(b.id); // already saved: the card owns the event now
+    expect(net.hass.callService.mock.calls.filter((c) => c[1] === 'delete_event')).toHaveLength(0);
+  });
 });
 
 describe('PendingLog — Retry', () => {

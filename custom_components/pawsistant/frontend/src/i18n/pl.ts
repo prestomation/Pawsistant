@@ -154,4 +154,7 @@ export const pl: Dict = {
   'confirm.unlink_title': 'Przestać używać zapasu „{supply}”?',
   'confirm.unlink_confirm': 'Przestań używać zapasu',
   'confirm.unlink_body': 'Nowe wpisy {type} nie pobierają już z tego zapasu.',
+  'confirm.discard_title': 'Odrzucić ten wpis {type}?',
+  'confirm.discard_body': 'Nie jest jeszcze zapisany. Jeśli dotarł do Home Assistant, zostanie usunięty.',
+  'confirm.discard_confirm': 'Odrzuć wpis',
 };

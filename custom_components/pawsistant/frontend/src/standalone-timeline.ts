@@ -8,7 +8,7 @@
 
 import type { HomeAssistant, Registry, TimelineEvent } from './types';
 import type { PendingLog } from './pending';
-import { mergePending } from './pending';
+import { askDiscard, mergePending } from './pending';
 import { getMeta } from './registry';
 import { deleteEvent } from './services';
 import { buildEventRowsHTML, displayLabel, ensureTimelineStyles } from './timeline-render';
@@ -242,7 +242,9 @@ export function createEventLog(opts: EventLogOptions): EventLogHandle {
     }
     const discardBtn = target.closest<HTMLButtonElement>('.discard-btn');
     if (discardBtn) {
-      opts.pending?.discard(discardBtn.dataset.pendingId || '');
+      if (opts.pending) {
+        askDiscard(opts.pending, discardBtn.dataset.pendingId || '', (t) => displayLabel(t, getMeta(t, registry)), hass.language);
+      }
       return;
     }
     const delBtn = target.closest<HTMLButtonElement>('.delete-btn');

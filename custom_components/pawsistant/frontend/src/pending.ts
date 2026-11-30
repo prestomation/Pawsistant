@@ -8,7 +8,9 @@
  */
 
 import type { HomeAssistant, TimelineEvent } from './types';
-import { logEventWithId } from './services';
+import { confirmDestructive } from './confirm-dialog';
+import { pendingDiscardText } from './confirm-texts';
+import { deleteEvent, logEventWithId } from './services';
 
 /** Time without an answer before the row says "Not saved yet". */
 export const PENDING_TIMEOUT_MS = 15000;
@@ -51,6 +53,8 @@ interface Slot {
   timer: ReturnType<typeof setTimeout> | null;
   /** Counts the sends, so an old rejection does not hide a newer try. */
   attempt: number;
+  /** The user discarded the entry. A late answer must not leave an event behind. */
+  discarded?: boolean;
 }
 
 export class PendingLog {
@@ -96,6 +100,8 @@ export class PendingLog {
     const slot = this.find(id);
     if (!slot) return;
     this.disarm(slot);
+    // A send may still be open. If its answer comes later, settle() removes the event it made.
+    if (slot.entry.state !== 'saved') slot.discarded = true;
     this.slots = this.slots.filter((s) => s !== slot);
     this.notify();
   }
@@ -212,7 +218,16 @@ export class PendingLog {
   }
 
   private settle(slot: Slot, eventId: string | null): void {
-    // A discarded entry or a second answer (a Retry that did arrive twice) does nothing.
+    // Keep this check before the `slots.includes` check below: a discarded slot is not in `slots`.
+    if (slot.discarded) {
+      // Discard means discard: remove the event that a late answer reports.
+      const hass = this.opts.getHass();
+      if (eventId && hass) {
+        deleteEvent(hass, eventId).catch((err) => console.warn('[pawsistant-card] could not remove a discarded entry:', err));
+      }
+      return;
+    }
+    // A second answer (a Retry that did arrive twice) does nothing.
     if (slot.entry.state === 'saved' || !this.slots.includes(slot)) return;
     this.disarm(slot);
     slot.entry.state = 'saved';
@@ -221,6 +236,13 @@ export class PendingLog {
     this.opts.onSaved(slot.entry);
     this.notify();
   }
+}
+
+/** Ask first, then discard 1 entry. Both logs use it: the main list and the popup. */
+export function askDiscard(log: PendingLog, id: string, labelOf: (type: string) => string, lang?: string): void {
+  const entry = log.entries.find((e) => e.id === id);
+  if (!entry || entry.state === 'saved') return;
+  confirmDestructive(pendingDiscardText(labelOf(entry.type), entry.iso, entry.note || '', lang), () => log.discard(id));
 }
 
 /* ── Show pending entries in the list ─────────────────────────────────── */

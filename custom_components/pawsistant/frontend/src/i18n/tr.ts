@@ -154,4 +154,7 @@ export const tr: Dict = {
   'confirm.unlink_title': '\'{supply}\' stoku kullanılmasın mı?',
   'confirm.unlink_confirm': 'Stoku kullanmayı bırak',
   'confirm.unlink_body': 'Yeni {type} girdileri artık bu stoktan düşmez.',
+  'confirm.discard_title': 'Bu {type} girdisi silinsin mi?',
+  'confirm.discard_body': 'Henüz kaydedilmedi. Home Assistant’a ulaştıysa kaldırılır.',
+  'confirm.discard_confirm': 'Girdiyi at',
 };

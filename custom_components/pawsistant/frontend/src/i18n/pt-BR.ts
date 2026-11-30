@@ -154,4 +154,7 @@ export const ptBR: Dict = {
   'confirm.unlink_title': 'Parar de usar o suprimento \'{supply}\'?',
   'confirm.unlink_confirm': 'Parar de usar suprimento',
   'confirm.unlink_body': 'As novas entradas de {type} não tiram mais deste suprimento.',
+  'confirm.discard_title': 'Descartar esta entrada de {type}?',
+  'confirm.discard_body': 'Ela ainda não foi salva. Se chegou ao Home Assistant, será removida.',
+  'confirm.discard_confirm': 'Descartar entrada',
 };

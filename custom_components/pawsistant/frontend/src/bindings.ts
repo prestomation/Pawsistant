@@ -6,6 +6,9 @@
  */
 
 import type { PawsistantCard } from './index';
+import { askDiscard } from './pending';
+import { getMeta } from './registry';
+import { displayLabel } from './timeline-render';
 import { setupLongPress } from './interactions';
 import { openBackdateForm, openWeightForm, openEditForm, closeForm } from './forms';
 
@@ -45,7 +48,10 @@ export function bindTimelineButtons(card: PawsistantCard, root: ParentNode): voi
     btn.addEventListener('click', () => card._pending.retry(btn.dataset.pendingId || ''));
   });
   root.querySelectorAll<HTMLButtonElement>('.discard-btn').forEach(btn => {
-    btn.addEventListener('click', () => card._pending.discard(btn.dataset.pendingId || ''));
+    btn.addEventListener('click', () => {
+      const reg = card._registry().registry;
+      askDiscard(card._pending, btn.dataset.pendingId || '', (t) => displayLabel(t, getMeta(t, reg)), card._hass?.language);
+    });
   });
 }
 

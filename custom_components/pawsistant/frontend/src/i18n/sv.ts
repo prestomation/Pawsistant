@@ -154,4 +154,7 @@ export const sv: Dict = {
   'confirm.unlink_title': 'Sluta använda förrådet \'{supply}\'?',
   'confirm.unlink_confirm': 'Sluta använda förråd',
   'confirm.unlink_body': 'Nya {type}-poster tar inte längre från detta förråd.',
+  'confirm.discard_title': 'Kasta den här posten {type}?',
+  'confirm.discard_body': 'Den är inte sparad än. Om den nådde Home Assistant tas den bort.',
+  'confirm.discard_confirm': 'Kasta post',
 };

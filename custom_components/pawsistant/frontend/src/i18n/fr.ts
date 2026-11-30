@@ -154,4 +154,7 @@ export const fr: Dict = {
   'confirm.unlink_title': 'Ne plus utiliser le stock « {supply} » ?',
   'confirm.unlink_confirm': 'Ne plus utiliser le stock',
   'confirm.unlink_body': 'Les nouvelles entrées {type} ne prélèvent plus sur ce stock.',
+  'confirm.discard_title': 'Abandonner cette entrée {type} ?',
+  'confirm.discard_body': 'Elle n’est pas encore enregistrée. Si elle a atteint Home Assistant, elle est supprimée.',
+  'confirm.discard_confirm': 'Abandonner l’entrée',
 };

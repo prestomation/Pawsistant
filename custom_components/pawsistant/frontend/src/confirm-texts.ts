@@ -29,6 +29,16 @@ export function eventDeleteText(label: string, iso: string, note: string, lang?:
   };
 }
 
+/** Discard 1 entry that is not saved yet. It is only in memory, so it is lost. */
+export function pendingDiscardText(label: string, iso: string, note: string, lang?: string): ConfirmContent {
+  const when = formatWhen(iso, lang);
+  return {
+    title: T('confirm.discard_title', { type: label }),
+    body: lines(when ? `${label} · ${when}` : label, note, T('confirm.discard_body'), T('confirm.cannot_undo')),
+    confirmLabel: T('confirm.discard_confirm'),
+  };
+}
+
 /** Delete an event type. The entries stay. A supply link goes with the type. */
 export function eventTypeDeleteText(name: string, supplyName?: string): ConfirmContent {
   return {
