@@ -20,15 +20,15 @@ It adds sensors, 14 services, 1 websocket command and 2 dashboard cards.
 
 ## Goals
 
-- G1: All data stays on the Home Assistant instance. The integration needs no cloud
+- **G1.** All data stays on the Home Assistant instance. The integration needs no cloud
   account and no token.
-- G2: A log is a write to the store, then a refresh. Every sensor and card reads the
+- **G2.** A log is a write to the store, then a refresh. Every sensor and card reads the
   result of that write.
-- G3: A card and an automation use the same services. The card has no private write path.
-- G4: An entity keeps its `unique_id` when a pet is renamed, because the id comes from
+- **G3.** A card and an automation use the same services. The card has no private write path.
+- **G4.** An entity keeps its `unique_id` when a pet is renamed, because the id comes from
   the pet id.
-- G5: Home Keeper is optional. Without it, every function of the link does nothing.
-- G6: A service that changes the whole installation is for an administrator only.
+- **G5.** Home Keeper is optional. Without it, every function of the link does nothing.
+- **G6.** A service that changes the whole installation is for an administrator only.
 
 ## Non-goals
 
@@ -115,8 +115,8 @@ diagnostics download shows the registration state.
 ## Trade-offs
 
 - Each write refreshes the whole coordinator. This is simple, and the data is small.
-- The `add_dog` service reloads the entry. The reload is slow, and it is the only way to
-  add the entities of a new pet.
+- The `add_dog` service reloads the entry. The reload is slow. Pawsistant creates the
+  entities of a pet when it loads.
 - The sensors use English names. The card translates its own text.
 
 ## One-way doors
