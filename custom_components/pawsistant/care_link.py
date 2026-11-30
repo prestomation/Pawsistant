@@ -1,7 +1,7 @@
 """Optional link to the Home Keeper task tracker.
 
 Pawsistant is one example client of Home Keeper's public, integration-agnostic
-task-contribution contract (see Home Keeper's ``docs/INTEGRATING.md``). Everything
+task-contribution contract (see the integrating guide of Home Keeper). Everything
 Home-Keeper-specific lives in this single module so the rest of Pawsistant stays
 unaware of it; if Home Keeper isn't installed, every function here degrades to a
 no-op.

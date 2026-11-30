@@ -1,7 +1,7 @@
 """Export and import of all Pawsistant data.
 
 This module is the Pawsistant side of Home Keeper's combined export and import (see
-Home Keeper's ``docs/INTEGRATING.md``, section "Join the export and import"). Home
+Home Keeper's integrating guide, section "Join the export and import"). Home
 Keeper puts the ``data`` that :func:`build_export` makes in a section of its own
 export file. Later, maybe on a different install, it gives that section back to
 :func:`plan_import` as the ``document``.

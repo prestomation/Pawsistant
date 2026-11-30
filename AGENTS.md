@@ -27,6 +27,27 @@
 - Example: the main card forms (`forms.ts`) and the button card forms (`standalone-forms.ts`) show the same fields. Build each field in `frontend/src/form-fields.ts`, once, and pass the element id from the caller. A new form field goes in that file.
 - Add a test for the shared piece (see `frontend/test/form-fields.test.js`).
 
+## Docs
+
+- **All English text follows ASD-STE100.** This covers docs, strings, comments, PR text and
+  chat replies. The rules and the glossary are in `.amazonq/rules/writing-style.md`.
+  Other locales are translations and do not follow STE.
+- **A new user-facing feature is documented in `docs/guide/` in the same change.** Add the
+  page to `USER_SECTIONS` in `website/scripts/doc-map.mjs`. `README.md` stays a short
+  overview.
+- **Before you change code, run `python3 ci/docs.py for <path>`.** It prints the design docs
+  and the goals of that file. Make the doc true after the change, then run
+  `python3 ci/docs.py stamp <id>`. A change that works against a goal needs the
+  maintainer first. Details: `.amazonq/rules/dev-docs.md`.
+- **Every source file is in the `implements` list of a design doc** in `docs/design/`.
+- **`CLAUDE.md` and `AGENTS.md` together are at most 250 lines.** A design doc is at most 150
+  lines, a reference doc 300, a rules file 200. A prose line is at most 100 characters.
+- **Edit `docs/` and `CHANGELOG.md`, never the generated pages of `website/`.** Run
+  `cd website && npm run build` before you push a docs change.
+- The `docs-audit` and `vale` jobs of `lint.yml` must pass. Vale checks the lines that a PR
+  adds. The CI binary is stricter than a local one. Fix what CI reports.
+- A docs-only or tooling-only PR needs no CHANGELOG entry and no version bump.
+
 ## Project Structure
 
 - **Domain:** `pawsistant` (renamed from `doglog` in March 2026)
@@ -75,6 +96,9 @@ When adding new sensors: always include `"dog": self._dog_name` in `extra_state_
 
 - `.github/workflows/test.yml` — frontend tests, `ruff check --select ASYNC .`, HACS validation, hassfest, and the Python unit tests on the oldest and the stable Home Assistant (`unit-ha`)
 - `.github/workflows/integration.yml` — Docker-based integration tests (CI only, not local), on stable and on the oldest Home Assistant. It saves the Home Assistant log (artifact `ha-log-<lane>`) and runs `ci/check_ha_log.py` on it as the last check (see "Blocking-call gates")
+- `.github/workflows/lint.yml` — `vale` (prose style of the lines a PR adds) and `docs-audit` (`python3 ci/docs.py check`)
+- `.github/workflows/docs-preview.yml` — builds the docs site for a PR and deploys a preview to `gh-pages` under `pr-preview/`
+- `.github/workflows/docs-deploy.yml` — builds the docs site and deploys it to the root of `gh-pages`. `release.yml` calls it after a stable release. It also runs by hand.
 - `.github/workflows/e2e.yml` — Docker + Playwright browser smoke tests; uploads the Playwright report on failure
 - `.github/workflows/release.yml` — tag-triggered release: tests, version bump via PR, build zip, create GitHub release
 - Uses `pytest-homeassistant-custom-component` (not raw `homeassistant` package)

@@ -13,3 +13,9 @@ htmlcov/
 
 # HACS release asset — built by ci/build-zip.sh, never committed
 /pawsistant.zip
+
+# Vale style packages fetched by `vale sync` per .vale.ini. This is a synced
+# dependency, not source: vale-cli/vale-action fetches its own copy in CI.
+styles/*
+# The house style is source, not a synced package.
+!styles/STE/
