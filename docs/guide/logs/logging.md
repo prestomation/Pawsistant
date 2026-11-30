@@ -33,8 +33,8 @@ A time in the future is not allowed. The form can also take a note.
 
 ## Log a weight
 
-The weight button opens a form that has a weight field and a note field. A tap opens the
-form. A weight needs a number, so a hold does not log it.
+A tap on the weight button opens a form with a weight field and a note field. A hold
+logs nothing, because a weight needs a number.
 
 - The unit is `lbs` or `kg`. Set it with `weight_unit` in the card.
 - Pawsistant stores the weight in pounds. The card converts the value for the display.
