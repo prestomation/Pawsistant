@@ -92,7 +92,7 @@ Removes a pet and all its events. Administrator only. The field `dog` is the nam
 The metric is `daily_count`, `days_since`, `last_value` or `hours_since`. The icon must start
 with `mdi:` or `hass:`. The color is a hex color such as `#4CAF50`.
 
-The `supply` field is an object, for example `{"name": "Poop bag rolls", "amount": 1}`.
+The `supply` field is an object, such as `{"name": "Poop bag rolls", "amount": 1}`.
 Set it to `null` to stop using a supply. See [Supplies](../logs/supplies.md).
 
 ## Supplies

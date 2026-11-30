@@ -6,7 +6,7 @@ summary: The sensors of each pet and their attributes.
 # Sensors
 
 Each pet is 1 device. The sensors of a pet are below. The entity id of each sensor
-starts with the name of the pet, for example `sensor.sharky_most_recent_pee`. The
+starts with the name of the pet, such as `sensor.sharky_most_recent_pee`. The
 `unique_id` of a sensor comes from the id of the pet, so a rename keeps its history.
 
 | Sensor | State |

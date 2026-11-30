@@ -18,7 +18,7 @@ card. The card is not in its editor. A new install can also have no Lovelace das
 
 ## The card is not in the list
 
-Download the diagnostics: **Settings**, **Devices & services**, **Pawsistant**, the 3-dot
+Download the diagnostics from **Settings**, **Devices & services**, **Pawsistant**, the 3-dot
 menu, **Download diagnostics**. Find the block `card_registration`.
 
 | Value | Meaning |
@@ -50,5 +50,5 @@ The card shows **Not saved yet** if Home Assistant did not answer in 15 seconds.
 
 ## A new pet has no sensors
 
-Pawsistant reloads after it adds a pet. If the sensors do not appear, reload the
+The integration reloads after it adds a pet. If the sensors do not appear, reload the
 integration in **Settings**, **Devices & services**, **Pawsistant**.

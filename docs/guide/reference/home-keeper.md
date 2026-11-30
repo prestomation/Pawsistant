@@ -25,7 +25,7 @@ nail trim or a medicine. The task is on the device of the pet.
 2. Select **Manage care schedules**. This option shows only if Home Keeper is installed.
 3. Select **+ Add care schedule**.
 4. Choose the pet, the activity and the repeat. A floating repeat counts from the last
-   completion, in days, weeks or months. A fixed repeat follows a calendar frequency of
+   completion, in days, weeks or months. The fixed type follows a calendar frequency of
    daily, weekly or monthly.
 5. Set the date of the last time. The form fills it with the last log of that type. Leave it
    empty if the activity was not done yet. The task is then due now. For a fixed repeat, the
@@ -54,9 +54,8 @@ missing again. It removes a log that was made for a completion that no longer ex
 ### A new repeat replaces the task
 
 Home Keeper locks the repeat of a task. If you change the repeat of a care schedule,
-Pawsistant replaces the task at the next start. The new task keeps the last done date. The
-completion history of the old task stays out of the new task, but all logs stay in the
-log of the pet. A change of the name of a pet or an activity does not replace the task.
+Pawsistant replaces the task at the next start. The new task keeps the last done date.
+The completion history of the old task is lost, and all logs stay in the log of the pet. A change of the name of a pet or an activity does not replace the task.
 
 ## Supplies
 

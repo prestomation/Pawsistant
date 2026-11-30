@@ -15,7 +15,7 @@ of Pawsistant. The import of that file calls `import_data` for Pawsistant.
 ## Export
 
 `pawsistant.export_data` returns `{format, version, data, skipped}`. The field `files_dir`
-is set by Home Keeper. Pawsistant has no files and does not use it.
+is set by Home Keeper, and Pawsistant does not use it because it has no files.
 
 The `data` has these keys:
 
@@ -40,12 +40,13 @@ edit the document first.
 | `dry_run` | no | If `true`, Pawsistant checks the document and returns the report. It writes no data |
 | `files_dir` | no | Set by Home Keeper. Not used |
 
-- A pet matches by id, then by name. A care schedule matches by id, then by pet and event
-  type. An event matches by id. An import of the same file 2 times adds no duplicates.
+- The import finds a pet by id, then by name. It finds a care schedule by id, then by pet
+  and event type. An event must match by id. An import of the same file 2 times adds no
+  duplicates.
 - A record that is not in the document stays. The import never deletes a record.
 - A document with a format number higher than the code is refused.
 - The response is `{ok, dry_run, counts, records, problems}`. A problem is
-  `{level, path, message}`, for example `events[2].dog_id`. 1 problem with the level `error`
+  `{level, path, message}`, such as `events[2].dog_id`. 1 problem with the level `error`
   stops the import. Pawsistant then writes nothing.
 - After an import, Pawsistant fires the event `pawsistant_data_imported` with the counts.
   If the import adds a pet, Pawsistant reloads so that the new sensors appear.

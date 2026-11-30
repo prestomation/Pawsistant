@@ -34,7 +34,7 @@ A time in the future is not allowed. The form can also take a note.
 ## Log a weight
 
 The weight button opens a form that has a weight field and a note field. A tap opens the
-form. A hold does not log a weight, because a weight needs a number.
+form. A weight needs a number, so a hold does not log it.
 
 - The unit is `lbs` or `kg`. Set it with `weight_unit` in the card.
 - Pawsistant stores the weight in pounds. The card converts the value for the display.
@@ -42,7 +42,7 @@ form. A hold does not log a weight, because a weight needs a number.
 
 ## Pending entries
 
-A log is not always saved at once, for example on a poor network. The log shows the entry
+A log is not always saved at once, such as on a poor network. The log shows the entry
 at once as a faded row with the text **Saving…**.
 
 - If Home Assistant answers, the row becomes a normal row.

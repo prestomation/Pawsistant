@@ -5,7 +5,7 @@ summary: Automations for a medicine reminder, a walk alert and a log from a butt
 
 # Automation examples
 
-The examples use a pet named Sharky. Change the names of the sensors and of the notify
+The examples use the pet Sharky. Change the names of the sensors and of the notify
 service to match your setup.
 
 ## Reminder for a medicine

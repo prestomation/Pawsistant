@@ -28,7 +28,7 @@ applies to all past events.
 | `teeth` | Teeth | Count of today |
 | `sick` | Sick | Count of today |
 
-You can change the name, the icon, the color and the metric of a built-in type. The
+A built-in type has a name, an icon, a color and a metric that you can change. The
 `pawsistant.delete_event_type` service can delete a built-in type. A deleted built-in type is
 hidden. Only an administrator can call that service. The options of the integration
 refuse to delete a built-in type.
@@ -43,10 +43,10 @@ a hex color such as `#4CAF50`.
 
 | Metric | Badge on the button |
 | --- | --- |
-| `daily_count` | The count of events of today, for example `3 today` |
-| `days_since` | The days since the last event, for example `2 days` |
-| `hours_since` | The hours since the last event, for example `5 hours` |
-| `last_value` | The value of the last event, for example `28.5 lbs` |
+| `daily_count` | The count of events of today, such as `3 today` |
+| `days_since` | The days since the last event, such as `2 days` |
+| `hours_since` | The hours since the last event, such as `5 hours` |
+| `last_value` | The value of the last event, such as `28.5 lbs` |
 
 A type with the metric `days_since` also gets a sensor for the days since the last event.
 Pawsistant creates this sensor when the integration loads.

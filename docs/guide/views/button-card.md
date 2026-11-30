@@ -51,7 +51,7 @@ The editor has these fields:
 
 - The pet.
 - The weight unit.
-- The list of buttons. You can add a button, remove it, and move it up or down.
+- The list of buttons. You can add, remove and reorder the buttons.
 - **Show pet name**.
 - **Show event log button**.
 - **Buttons per row**, from 2 to 6.

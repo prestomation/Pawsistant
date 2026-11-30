@@ -30,7 +30,7 @@ The card takes the language of Home Assistant. These languages are supported:
 | `tr` | Turkish |
 | `zh-Hans` | Simplified Chinese |
 
-A language that has a region falls back to its base language. For example, `de-DE` uses
+A language that has a region falls back to its base language. A language such as `de-DE` uses
 `de`. Any other language uses English.
 
 The card translates the names of the 14 built-in event types for display. A custom event

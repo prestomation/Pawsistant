@@ -21,11 +21,11 @@ task at the store, Home Keeper adds the pack size to the count.
 
 | Field | Meaning |
 | --- | --- |
-| Supply | The name of the supply, for example `Poop bag rolls` |
+| Supply | The name of the supply, such as `Poop bag rolls` |
 | Amount per log | The amount that 1 log takes |
 | In stock now | The count now |
 | Reorder at | The count at which Home Keeper adds a Buy task |
-| Unit | What the count is in, for example `roll` |
+| Unit | What the count is in, such as `roll` |
 | Pack size | The amount that a tick of the Buy task adds |
 
 To stop using a supply, clear the **Supply** field. The card asks first.
@@ -37,8 +37,8 @@ reorder point, the unit or the pack size later.
 ## Examples
 
 - **Poop bag rolls.** Add a custom type **Roll** with the supply `Poop bag rolls` and 1
-  for each log. Log **Roll** when you put a new roll on the leash. Poop logs do not change
-  the count.
+  for each log. Log **Roll** when you put a new roll on the leash, and the count of poop
+  logs stays the same.
 - **Medicine.** Add a custom type for each medicine, such as `carprofen`, with the supply
   `Carprofen 75 mg` and 1 tablet for each log. The type can keep a care schedule.
 
