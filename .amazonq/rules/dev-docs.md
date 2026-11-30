@@ -64,6 +64,29 @@ summary: How the dev docs are typed, capped and checked, and how to keep a desig
   a fact in 1 place and link to it.
 - `lint.yml`'s `docs-audit` job runs `python3 ci/docs.py check --base origin/main`.
 
+## Guide images
+
+- **Each image in a guide page or the README is in `docs/image-manifest.json`.** A guide
+  image names the capture that makes it: `{"kind": "guide", "capture": "guide"}` for the
+  file `guide.capture.ts` in `tests/e2e`. A PR evidence image is `evidence`, and no page
+  shows it. An image that a person makes by hand is `asset`.
+- **A capture writes each screenshot with `docShot(page, 'name', opts)`** from
+  `tests/e2e/shots.ts`. The name is a string literal, or a ternary of 2 literals, and is
+  the file name without `.png`. `SHOT_TAG` adds a suffix for a before and after pair.
+- A capture seeds its events at offsets from now, in minutes and in days, so relative text
+  such as "3 days" reads the same on each run. It uses the `import_events` service with a
+  fixed id for each event, so a retry adds no second copy.
+- `python3 ci/check_images.py` checks the manifest, the pages and the `docShot` calls with
+  no Home Assistant. `docs-audit` runs it.
+- `bash ci/capture-docs.sh OUT_DIR` runs the guide captures. It starts Home Assistant again
+  on a clean fixture before each one (`ci/reset-e2e-ha.sh`). Then it checks that each guide
+  image is in `OUT_DIR`.
+- **The docs build makes the guide images. Do not commit them.** `docs-deploy.yml` and
+  `docs-preview.yml` run the captures (`.github/actions/docs-shots`), check the output and
+  build the site from it. A failed capture fails the build, and the live site stays as it
+  was. `website/scripts/sync-assets.mjs` copies guide and asset images only.
+- On github.com a guide page shows no images, because the docs site is the rendered guide.
+
 ## Keep the rules current
 
 - When a convention is set or changed, in a conversation, a review, or a PR, update the

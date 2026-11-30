@@ -23,6 +23,8 @@ Tap a button to open the log form. Hold a button for half a second to log at onc
 gives haptic feedback in the Home Assistant Companion app. See
 [Log an event](../logs/logging.md).
 
+![The button card with 3 buttons](../../images/button-card.png)
+
 ## Options
 
 | Key | Default | Meaning |
@@ -42,6 +44,8 @@ If `show_event_log` is `true`, the header has a log button. It opens a popup wit
 event log of the pet. The popup has the same edit and delete buttons as the card, and the
 same pending entries.
 
+![The event log popup of the button card](../../images/event-log-popup.png)
+
 If an event type uses a supply, the header also has the package button. See
 [Supplies](../logs/supplies.md).
 
@@ -55,3 +59,5 @@ The editor has these fields:
 - **Show pet name**.
 - **Show event log button**.
 - **Buttons per row**, from 2 to 6.
+
+![The visual editor of the button card](../../images/button-card-editor.png)

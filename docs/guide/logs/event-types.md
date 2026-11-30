@@ -62,9 +62,13 @@ You have 3 places to manage event types.
 - **Services.** Use `pawsistant.add_event_type`, `pawsistant.update_event_type`,
   `pawsistant.delete_event_type` and `pawsistant.set_shown_types`.
 
+![The panel of the event types](../../images/event-types-panel.png)
+
 The shown types and their order are stored for each pet. They are the same on all devices
 and dashboards. The `shown_types` option of the card is used only if the pet has none stored.
 The button card has its own list of buttons.
+
+![The form of an event type](../../images/event-type-form.png)
 
 ## Delete a type
 
