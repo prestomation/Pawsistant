@@ -171,6 +171,9 @@ export const en = {
   'confirm.unlink_title': 'Stop using the supply \'{supply}\'?',
   'confirm.unlink_confirm': 'Stop using supply',
   'confirm.unlink_body': 'New {type} entries no longer take from this supply.',
+  'confirm.discard_title': 'Discard this {type} entry?',
+  'confirm.discard_body': 'It is not saved yet. If it reached Home Assistant, it is removed.',
+  'confirm.discard_confirm': 'Discard entry',
 } as const;
 
 export type TranslationKey = keyof typeof en;

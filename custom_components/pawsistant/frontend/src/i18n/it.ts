@@ -154,4 +154,7 @@ export const it: Dict = {
   'confirm.unlink_title': 'Non usare più la scorta «{supply}»?',
   'confirm.unlink_confirm': 'Non usare più la scorta',
   'confirm.unlink_body': 'Le nuove voci {type} non prelevano più da questa scorta.',
+  'confirm.discard_title': 'Scartare questa voce {type}?',
+  'confirm.discard_body': 'Non è ancora salvata. Se è arrivata a Home Assistant, viene rimossa.',
+  'confirm.discard_confirm': 'Scarta voce',
 };

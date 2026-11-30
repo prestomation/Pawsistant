@@ -154,4 +154,7 @@ export const es: Dict = {
   'confirm.unlink_title': '¿Dejar de usar el suministro «{supply}»?',
   'confirm.unlink_confirm': 'Dejar de usar suministro',
   'confirm.unlink_body': 'Las nuevas entradas de {type} ya no restan de este suministro.',
+  'confirm.discard_title': '¿Descartar esta entrada de {type}?',
+  'confirm.discard_body': 'Aún no está guardada. Si llegó a Home Assistant, se elimina.',
+  'confirm.discard_confirm': 'Descartar entrada',
 };

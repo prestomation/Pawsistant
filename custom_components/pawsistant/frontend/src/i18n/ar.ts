@@ -154,4 +154,7 @@ export const ar: Dict = {
   'confirm.unlink_title': 'إيقاف استخدام المخزون \'{supply}\'؟',
   'confirm.unlink_confirm': 'إيقاف استخدام المخزون',
   'confirm.unlink_body': 'لن تخصم سجلات {type} الجديدة من هذا المخزون.',
+  'confirm.discard_title': 'هل تتخلص من سجل {type} هذا؟',
+  'confirm.discard_body': 'لم يُحفظ بعد. إذا وصل إلى Home Assistant فسيُزال.',
+  'confirm.discard_confirm': 'تخلص من السجل',
 };
