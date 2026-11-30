@@ -23,7 +23,7 @@ Logs an event. It returns `{event_id}` if you ask for a response.
 | `dog` | yes | The name of the pet. The case does not matter |
 | `event_type` | yes | The key of the event type |
 | `note` | no | A note |
-| `value` | no | A number. Use it for a weight, in pounds |
+| `value` | no | A number. A weight value is in pounds |
 | `timestamp` | no | An ISO 8601 time, for a backdated event. The default is now |
 
 If the pet is not found, the service writes an error to the log and returns nothing.
