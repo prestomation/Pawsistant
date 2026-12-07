@@ -39,7 +39,7 @@ instance and uses no cloud service.
 - The card shows the buttons and the event log. You can edit and delete an event.
 - The button card puts quick-log buttons anywhere on a dashboard.
 - Each pet has sensors for the last event, the daily counts, the weight and the days
-  since a medicine.
+  since the last event of a type.
 - More than 1 pet is supported.
 - Each `pawsistant.*` service supports automations and scripts.
 - An export and an import of all data, as 1 document.
@@ -67,7 +67,7 @@ Pawsistant is in the default HACS store.
 
 ## Set up
 
-1. Go to **Settings → Devices & services → Add integration**.
+1. Go to **Settings**, **Devices & services**, **Add integration**.
 2. Search for **Pawsistant**.
 3. Enter the name of your first pet. The breed and the birth date are optional.
 4. Add the card to a Lovelace dashboard.
