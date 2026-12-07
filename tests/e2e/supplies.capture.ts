@@ -8,8 +8,8 @@
  */
 import { test, expect, Page, Locator } from '@playwright/test';
 import { openDashboard } from './tests/helpers';
+import { docShot } from './shots';
 
-const OUT = process.env.SHOT_DIR || '/tmp/pawsistant-shots';
 const PHONE = { width: 390, height: 844 };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -94,19 +94,19 @@ test('capture supplies screenshots', async ({ page }) => {
   await expect(bcard.locator('.log-btn').nth(2).locator('.stock-badge')).toHaveText('8', { timeout: 20_000 });
   await expect(bcard.locator('#pbc-supplies-btn')).toBeVisible();
   await page.waitForTimeout(500);
-  await bcard.screenshot({ path: `${OUT}/supplies-1-badges.png` });
+  await docShot(page, 'supplies-1-badges', { element: bcard });
 
   // Tap Roll: the log form says what the log takes.
   await bcard.locator('.log-btn').first().click();
   await expect(bcard.locator('.stock-line')).toHaveText('Takes 1 roll · 3 → 2 left');
-  await bcard.screenshot({ path: `${OUT}/supplies-2-log-form.png` });
+  await docShot(page, 'supplies-2-log-form', { element: bcard });
 
   // Log it: the badge moves and a toast says what is left.
   await bcard.locator('#pbc-form-submit').click();
   await expect(bcard.locator('.pw-toast')).toContainText('Roll logged · 2 left');
   await waitForBadge(bcard, '2');
   await expect(bcard.locator('.pw-toast')).toContainText('Roll logged · 2 left');
-  await bcard.screenshot({ path: `${OUT}/supplies-3-toast.png` });
+  await docShot(page, 'supplies-3-toast', { element: bcard });
 
   // A second roll reaches the reorder point: amber badge and the Buy task note.
   await page.waitForTimeout(6500);
@@ -114,7 +114,7 @@ test('capture supplies screenshots', async ({ page }) => {
   await bcard.locator('#pbc-form-submit').click();
   await expect(bcard.locator('.pw-toast')).toContainText('Low stock');
   await expect(bcard.locator('.stock-badge.low')).toHaveText('1', { timeout: 20_000 });
-  await bcard.screenshot({ path: `${OUT}/supplies-4-low.png` });
+  await docShot(page, 'supplies-4-low', { element: bcard });
 
   // The Supplies popup.
   await page.waitForTimeout(6500);
@@ -122,7 +122,7 @@ test('capture supplies screenshots', async ({ page }) => {
   const dialog = bcard.locator('.pw-sup-dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('.pw-sup-row')).toHaveCount(2);
-  await page.screenshot({ path: `${OUT}/supplies-5-popup.png` });
+  await docShot(page, 'supplies-5-popup');
   await dialog.locator('.pw-sup-close').click();
 
   // The event type editor on the main card, with the supply group.
@@ -134,7 +134,7 @@ test('capture supplies screenshots', async ({ page }) => {
   await expect(group.locator('#et-supply-name')).toHaveValue('Poop bag rolls');
   await group.scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
-  await group.screenshot({ path: `${OUT}/supplies-6-editor.png` });
+  await docShot(page, 'supplies-6-editor', { element: group });
 
   // Phone.
   await page.setViewportSize(PHONE);
@@ -144,9 +144,9 @@ test('capture supplies screenshots', async ({ page }) => {
   await waitForBadge(pcard, '1');
   await pcard.locator('.log-btn').first().click();
   await expect(pcard.locator('.stock-line')).toBeVisible();
-  await pcard.screenshot({ path: `${OUT}/supplies-7-mobile-log-form.png` });
+  await docShot(page, 'supplies-7-mobile-log-form', { element: pcard });
   await pcard.locator('#pbc-form-cancel').click();
   await pcard.locator('#pbc-supplies-btn').click();
   await expect(pcard.locator('.pw-sup-dialog')).toBeVisible();
-  await page.screenshot({ path: `${OUT}/supplies-8-mobile-popup.png` });
+  await docShot(page, 'supplies-8-mobile-popup');
 });

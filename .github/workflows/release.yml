@@ -12,6 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+      version: ${{ steps.check.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -125,3 +129,19 @@ jobs:
           draft: false
           prerelease: ${{ steps.check.outputs.prerelease == 'true' }}
           files: pawsistant.zip
+
+  # Publish the docs site after a stable release. A direct call is used, not the
+  # `release: [released]` event: the release above is created with the default
+  # GITHUB_TOKEN, and an event from that token never starts a workflow run. The site
+  # is built from the new tag, never from the HEAD of main.
+  deploy-docs:
+    needs: release
+    if: >-
+      github.event_name != 'pull_request' &&
+      needs.release.outputs.release == 'true' &&
+      needs.release.outputs.prerelease == 'false'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/docs-deploy.yml
+    with:
+      ref: "v${{ needs.release.outputs.version }}"

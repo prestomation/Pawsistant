@@ -1,0 +1,53 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  # Every PR, also one that is stacked on another branch.
+  pull_request:
+
+# A job that needs more asks for it in its own permissions block.
+permissions:
+  contents: read
+
+jobs:
+  vale:
+    # User-facing prose is linted for AI-tell phrasing ("delve", "it's important to
+    # note", em-dash overuse, …) and for the STE house rules. Diff-scoped
+    # (`filter_mode: added`), so it gates new prose without failing on whatever the
+    # existing corpus already says.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      # errata-ai renamed this org to vale-cli; SHA-pinned to v3.0.0.
+      - uses: vale-cli/vale-action@518a9136acc6e6668ce7c00d367051e0941e87ff # v3.0.0
+        with:
+          fail_on_error: true
+          # v3.0.0 changed fail_on_error to fail only on `error`-severity findings
+          # (previously any severity). fail_level: any restores the old, stricter
+          # behavior this gate relies on.
+          fail_level: any
+          reporter: github-pr-review
+          filter_mode: added
+
+  docs-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The drift report names the commits since a doc last changed, and
+          # --base compares each design doc's goals with the base branch.
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install PyYAML==6.0.2
+      - name: Check the docs (drift, coverage, length, history, links)
+        run: python3 ci/docs.py check --base origin/${{ github.base_ref || 'main' }}
+      # docs/image-manifest.json against the pages and the captures, with no Home
+      # Assistant, so a typo in an image name fails here in seconds.
+      - name: Check the guide images (manifest, pages, docShot names)
+        run: python3 ci/check_images.py

@@ -12,7 +12,7 @@
 - Run: `pytest tests/ -v`
 - Only push when all tests pass.
 - **Update RELEASE.md and AGENTS.md** whenever there are architectural or workflow changes (new CI steps, build process changes, branch protection updates, etc.). These docs must stay accurate.
-- **Always post screenshots to the PR when a change adds, changes, or fixes UI.** Capture the relevant card/dashboard state with the Playwright e2e harness (see `tests/e2e/screenshots.capture.ts`), commit the PNG(s) under `docs/images/`, and embed them in the PR description (or a PR comment) via a `raw.githubusercontent.com/<owner>/<repo>/<commit-sha>/docs/images/<file>.png` URL pinned to the commit that added them — this is how reviewers see before/after without the GitHub web composer. (Example: PR #56.)
+- **Always post screenshots to the PR when a change adds, changes, or fixes UI.** Capture the relevant card/dashboard state with the Playwright e2e harness (see `tests/e2e/screenshots.capture.ts`), commit the PNG(s) under `docs/images/`, add each one to `docs/image-manifest.json` as `evidence`, and embed them in the PR description (or a PR comment) via a `raw.githubusercontent.com/<owner>/<repo>/<commit-sha>/docs/images/<file>.png` URL pinned to the commit that added them — this is how reviewers see before/after without the GitHub web composer. (Example: PR #56.)
   - **Embed PR-body screenshots with an HTML `<img src="…" alt="…" width="820">` tag, not markdown `![](…)`.** The `update_pull_request` path can silently wrap a markdown image URL in double backticks (turning it into a code span), so the image renders broken — and it may hit only some of several otherwise-identical lines. HTML `<img>` avoids markdown link parsing. Pin the `src` to a commit SHA (branch names contain slashes and are ambiguous for `raw.githubusercontent.com`). After updating the body, re-read it with `pull_request_read` to confirm the URLs weren't mangled, and check each returns HTTP 200.
 
 ## Destructive actions
@@ -26,6 +26,30 @@
 - **A difference between two similar pieces of code is a signal.** When you find a gap (for example, one form has a field and its twin has not), search for the duplication behind it. Fix the gap and do the refactoring in the same change: move the shared part to one place that both callers use. Do not patch only the one copy.
 - Example: the main card forms (`forms.ts`) and the button card forms (`standalone-forms.ts`) show the same fields. Build each field in `frontend/src/form-fields.ts`, once, and pass the element id from the caller. A new form field goes in that file.
 - Add a test for the shared piece (see `frontend/test/form-fields.test.js`).
+
+## Docs
+
+- **All English text follows ASD-STE100.** This covers docs, strings, comments, PR text and
+  chat replies. The rules and the glossary are in `.amazonq/rules/writing-style.md`.
+  Other locales are translations and do not follow STE.
+- **A new user-facing feature is documented in `docs/guide/` in the same change.** Add the
+  page to `USER_SECTIONS` in `website/scripts/doc-map.mjs`. `README.md` stays a short
+  overview.
+- **Before you change code, run `python3 ci/docs.py for <path>`.** It prints the design docs
+  and the goals of that file. Make the doc true after the change, then run
+  `python3 ci/docs.py stamp <id>`. A change that works against a goal needs the
+  maintainer first. Details: `.amazonq/rules/dev-docs.md`.
+- **Every source file is in the `implements` list of a design doc** in `docs/design/`.
+- **`CLAUDE.md` and `AGENTS.md` together are at most 250 lines.** A design doc is at most 150
+  lines, a reference doc 300, a rules file 200. A prose line is at most 100 characters.
+- **Edit `docs/` and `CHANGELOG.md`, never the generated pages of `website/`.** Run
+  `cd website && npm run build` before you push a docs change.
+- The `docs-audit` and `vale` jobs of `lint.yml` must pass. Vale checks the lines that a PR
+  adds. The CI binary is stricter than a local one. Fix what CI reports.
+- **Each guide image is in `docs/image-manifest.json` with the capture that makes it,** and
+  each capture shoots with `docShot()`. The docs build makes the guide images, so never commit
+  one. `ci/check_images.py` enforces it (`.amazonq/rules/dev-docs.md`).
+- A docs-only or tooling-only PR needs no CHANGELOG entry and no version bump.
 
 ## Project Structure
 
@@ -75,6 +99,9 @@ When adding new sensors: always include `"dog": self._dog_name` in `extra_state_
 
 - `.github/workflows/test.yml` — frontend tests, `ruff check --select ASYNC .`, HACS validation, hassfest, and the Python unit tests on the oldest and the stable Home Assistant (`unit-ha`)
 - `.github/workflows/integration.yml` — Docker-based integration tests (CI only, not local), on stable and on the oldest Home Assistant. It saves the Home Assistant log (artifact `ha-log-<lane>`) and runs `ci/check_ha_log.py` on it as the last check (see "Blocking-call gates")
+- `.github/workflows/lint.yml` — `vale` (prose style of the lines a PR adds) and `docs-audit` (`python3 ci/docs.py check`)
+- `.github/workflows/docs-preview.yml` — builds the docs site for a PR and deploys a preview to `gh-pages` under `pr-preview/`
+- `.github/workflows/docs-deploy.yml` — builds the docs site and deploys it to the root of `gh-pages`. `release.yml` calls it after a stable release. It also runs by hand.
 - `.github/workflows/e2e.yml` — Docker + Playwright browser smoke tests; uploads the Playwright report on failure
 - `.github/workflows/release.yml` — tag-triggered release: tests, version bump via PR, build zip, create GitHub release
 - Uses `pytest-homeassistant-custom-component` (not raw `homeassistant` package)
