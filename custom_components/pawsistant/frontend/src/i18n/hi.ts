@@ -154,4 +154,7 @@ export const hi: Dict = {
   'confirm.unlink_title': 'आपूर्ति \'{supply}\' का उपयोग बंद करें?',
   'confirm.unlink_confirm': 'आपूर्ति का उपयोग बंद करें',
   'confirm.unlink_body': 'नई {type} प्रविष्टियाँ अब इस आपूर्ति से नहीं घटेंगी।',
+  'confirm.discard_title': 'यह {type} प्रविष्टि छोड़ दें?',
+  'confirm.discard_body': 'यह अभी सहेजी नहीं गई है। यदि यह Home Assistant तक पहुँच गई, तो इसे हटा दिया जाएगा।',
+  'confirm.discard_confirm': 'प्रविष्टि छोड़ें',
 };

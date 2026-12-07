@@ -154,4 +154,7 @@ export const ja: Dict = {
   'confirm.unlink_title': '備品「{supply}」の使用をやめますか？',
   'confirm.unlink_confirm': '備品の使用をやめる',
   'confirm.unlink_body': '新しい{type}の記録は、この備品から減らなくなります。',
+  'confirm.discard_title': 'この{type}の記録を破棄しますか?',
+  'confirm.discard_body': 'まだ保存されていません。Home Assistantに届いていた場合は削除されます。',
+  'confirm.discard_confirm': '記録を破棄',
 };

@@ -154,4 +154,7 @@ export const ru: Dict = {
   'confirm.unlink_title': 'Больше не использовать запас «{supply}»?',
   'confirm.unlink_confirm': 'Не использовать запас',
   'confirm.unlink_body': 'Новые записи «{type}» больше не списывают с этого запаса.',
+  'confirm.discard_title': 'Отбросить эту запись «{type}»?',
+  'confirm.discard_body': 'Она ещё не сохранена. Если она дошла до Home Assistant, она будет удалена.',
+  'confirm.discard_confirm': 'Отбросить запись',
 };

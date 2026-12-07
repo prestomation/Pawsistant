@@ -149,7 +149,7 @@ test.describe('Pawsistant card — pending log entries', () => {
     await expect(card.locator('#timeline-body .event-row')).toHaveCount(before + 1);
   });
 
-  test('Discard removes a failed row and sends nothing', async ({ page }) => {
+  test('Discard asks first: Cancel keeps the failed row, Confirm removes it', async ({ page }) => {
     const net = await proxyWebSocket(page);
     net.mode = 'fail';
     await openDashboard(page);
@@ -160,7 +160,14 @@ test.describe('Pawsistant card — pending log entries', () => {
     await holdToLog(page, card.locator('.log-btn[data-type="poop"]'));
     const row = pendingRow(card);
     await expect(row).toContainText('Not saved yet');
+    const dialog = page.locator('.pw-confirm-scrim [role="alertdialog"]');
     await row.locator('.discard-btn').click();
+    await expect(dialog.locator('.pw-confirm-title')).toContainText('Discard this');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(row).toHaveCount(1);
+    await row.locator('.discard-btn').click();
+    await dialog.getByRole('button', { name: 'Discard entry' }).click();
     await expect(row).toHaveCount(0);
     await expect(card.locator('#timeline-body .event-row')).toHaveCount(before);
     expect(net.sent).toHaveLength(1);

@@ -28,6 +28,8 @@
     "care-schedule-2-add-step1.png": {"kind": "evidence"},
     "care-schedule-3-add-step2-datepicker.png": {"kind": "evidence"},
     "confirm-entry-desktop.png": {"kind": "evidence"},
+    "discard-confirm-desktop.png": {"kind": "evidence"},
+    "discard-confirm-phone.png": {"kind": "evidence"},
     "confirm-entry-phone.png": {"kind": "evidence"},
     "confirm-supply-desktop.png": {"kind": "evidence"},
     "confirm-supply-phone.png": {"kind": "evidence"},

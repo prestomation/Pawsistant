@@ -14,6 +14,10 @@ All notable changes to Pawsistant will be documented in this file.
 - **Weight entries have a note.** The weight forms on both cards now have a note field,
   as all other event types do. The edit form shows the saved note and keeps it.
 
+### Fixed
+- **Discard asks first.** Discard on a "Not saved yet" row now opens the same dialog, with the
+  entry named. If a discarded entry still reaches Home Assistant later, the card removes it.
+
 ## [2.25.1] - 2026-11-07
 
 ### Fixed

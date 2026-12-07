@@ -154,4 +154,7 @@ export const nl: Dict = {
   'confirm.unlink_title': 'De voorraad \'{supply}\' niet meer gebruiken?',
   'confirm.unlink_confirm': 'Voorraad niet meer gebruiken',
   'confirm.unlink_body': 'Nieuwe invoer {type} haalt niets meer uit deze voorraad.',
+  'confirm.discard_title': 'Deze invoer {type} weggooien?',
+  'confirm.discard_body': 'Hij is nog niet opgeslagen. Als hij Home Assistant bereikt heeft, wordt hij verwijderd.',
+  'confirm.discard_confirm': 'Invoer weggooien',
 };

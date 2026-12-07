@@ -154,4 +154,7 @@ export const de: Dict = {
   'confirm.unlink_title': 'Vorrat „{supply}“ nicht mehr verwenden?',
   'confirm.unlink_confirm': 'Vorrat nicht mehr verwenden',
   'confirm.unlink_body': 'Neue Einträge „{type}“ entnehmen diesem Vorrat nichts mehr.',
+  'confirm.discard_title': 'Diesen Eintrag „{type}“ verwerfen?',
+  'confirm.discard_body': 'Er ist noch nicht gespeichert. Falls er Home Assistant erreicht hat, wird er entfernt.',
+  'confirm.discard_confirm': 'Eintrag verwerfen',
 };

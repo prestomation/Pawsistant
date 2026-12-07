@@ -123,4 +123,18 @@ describe('the destructive-action scanner', () => {
     expect(blank(src)).toHaveLength(src.length);
     expect(blank(src).split('\n')).toHaveLength(3);
   });
+
+  it('flags a bare discard on pending, _pending and an optional chain', () => {
+    const { violations } = scan(
+      file(`
+        class P { discard(id) {} }
+        function a(card) { card._pending.discard(1); }
+        function b(opts) { opts.pending?.discard(1); }
+        function c(pending) { pending.discard(1); }
+        function d(opts) { confirmDestructive({}, () => opts.pending?.discard(1)); }
+        function e(set) { set.discard(1); }
+      `),
+    );
+    expect(violations.map((v) => v.where)).toEqual(['a', 'b', 'c']);
+  });
 });

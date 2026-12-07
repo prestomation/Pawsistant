@@ -19,6 +19,9 @@ const ALLOW = {
   'button-card.ts::_drawToast::deleteEvent':
     'The Undo button of the log toast. Pressing Undo is itself the answer to "keep it?", ' +
     'and the entry that goes is the one that the tap added a moment before.',
+  'pending.ts::settle::deleteEvent':
+    'The user already confirmed Discard in the dialog. A late answer of a send that was open at that time ' +
+    'brings the id of the event it made, and this call removes that event, so Discard really discards.',
 };
 
 const SRC = resolve(__dirname, '../src');

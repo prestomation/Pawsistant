@@ -10,15 +10,15 @@
 // variable. The text of a template literal is ignored, but the code in its `${...}` slots is scanned. Its job is the common slip:
 // a new delete button that calls the action at once.
 
-/** A function that deletes or removes something is named like one. A bare `delete`, `remove` or `clear` is the platform's (`el.remove()`), so it needs a suffix. */
-export const DESTRUCTIVE_NAME = /^_?(delete|remove|clear|purge|discard)(?=[A-Z0-9_])/;
+/** A function that deletes or removes something is named like one. A bare `delete`, `remove` or `clear` is the platform's (`el.remove()`), so it needs a suffix. A bare `discard` is ours: the platform has no `discard`. */
+export const DESTRUCTIVE_NAME = /^_?(?:(?:delete|remove|clear|purge)(?=[A-Z0-9_])|discard(?![a-z]))/;
 
 /** Destructive by effect, not by name. */
 export const EXTRA_NAMES = [];
 
 /** A call on one of these is ours. A call on any other receiver (`set.delete`,
  *  `node.remove`) is the platform's, and the scan leaves it alone. */
-export const RECEIVERS = ['this', 'card'];
+export const RECEIVERS = ['this', 'card', 'pending', '_pending'];
 
 /** Files that only declare types. */
 export const TYPE_ONLY = ['types.ts', 'global.d.ts'];
@@ -202,7 +202,7 @@ export function scan(files, allow = {}) {
       const callee = m[1];
       if (!isDestructive(callee) || !defined.has(callee)) continue;
       const at = m.index;
-      const dot = /\b(\w+)\s*\.\s*$/.exec(code.slice(Math.max(0, at - 40), at));
+      const dot = /\b(\w+)\s*\??\.\s*$/.exec(code.slice(Math.max(0, at - 40), at));
       if (dot && !RECEIVERS.includes(dot[1])) continue;
       // Only a call: the name is followed by "(" and is not a definition.
       if (!/^\s*\(/.test(code.slice(at + callee.length, at + callee.length + 12))) continue;
