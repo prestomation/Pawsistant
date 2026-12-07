@@ -43,7 +43,7 @@ Then refresh the browser with Ctrl+Shift+R, or Cmd+Shift+R on a Mac.
 The `dog` field must match the name of a pet. The case does not matter. Use the visual editor
 to select the pet from a list.
 
-## A log is Not saved yet
+## A log shows "Not saved yet"
 
 The card shows **Not saved yet** if Home Assistant did not answer in 15 seconds. Select
 **Retry**. See [Log an event](../logs/logging.md).

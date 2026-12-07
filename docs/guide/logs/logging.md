@@ -58,7 +58,7 @@ at once as a faded row with the text **Saving…**.
   first log did arrive, **Retry** does not make a second event.
 - **Discard** removes the pending row.
 
-A pending entry exists only in the browser. If you close the page, a pending entry is lost.
+A pending entry exists only in the open page. Closing the page removes it.
 
 ## Edit an event
 
