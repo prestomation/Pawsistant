@@ -13,6 +13,8 @@ type: custom:pawsistant-card
 dog: Sharky
 ```
 
+![The card with the buttons and the event log](../../images/card-overview.png)
+
 ## What the card shows
 
 - The name of the pet.
@@ -46,6 +48,8 @@ build an entity id from the name. If you rename an entity, the card still works.
 
 The editor has 2 fields: the pet and the weight unit. If Home Assistant has no pets yet,
 you can type a name.
+
+![The visual editor of the card](../../images/card-editor.png)
 
 ## The card does not show
 

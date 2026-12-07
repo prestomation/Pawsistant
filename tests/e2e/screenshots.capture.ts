@@ -5,8 +5,7 @@
  */
 import { test, expect, Page, Browser, BrowserContext } from '@playwright/test';
 import { openDashboard } from './tests/helpers';
-
-const OUT = process.env.SHOT_DIR || '/tmp/pawsistant-shots';
+import { docShot } from './shots';
 
 test('capture button card event log popup screenshots', async ({ page }) => {
   await openDashboard(page);
@@ -41,27 +40,27 @@ test('capture button card event log popup screenshots', async ({ page }) => {
   const bcard = page.locator('pawsistant-button-card').first();
   await bcard.scrollIntoViewIfNeeded();
   await expect(bcard.locator('#pbc-log-btn')).toBeVisible();
-  await bcard.screenshot({ path: `${OUT}/1-button-card-with-log-button.png` });
+  await docShot(page, '1-button-card-with-log-button', { element: bcard });
 
   // Open the popup and wait for rows
   await bcard.locator('#pbc-log-btn').click();
   const dialog = bcard.locator('.pbc-dialog');
   await expect(dialog.locator('.event-row').first()).toBeVisible();
-  await page.screenshot({ path: `${OUT}/2-event-log-popup.png` });
+  await docShot(page, '2-event-log-popup');
 
   // Edit form open in the popup
   const firstRow = dialog.locator('.event-row').first();
   await firstRow.hover();
   await firstRow.locator('.edit-btn').click();
   await expect(dialog.locator('#pbc-edit-form-submit')).toBeVisible();
-  await page.screenshot({ path: `${OUT}/3-popup-edit-form.png` });
+  await docShot(page, '3-popup-edit-form');
 
   // The delete confirmation dialog
   await dialog.locator('#pbc-edit-form-cancel').click();
   await firstRow.hover();
   await firstRow.locator('.delete-btn').click();
   await expect(page.locator('.pw-confirm-scrim [role="alertdialog"]')).toBeVisible();
-  await page.screenshot({ path: `${OUT}/4-popup-delete-confirm.png` });
+  await docShot(page, '4-popup-delete-confirm');
 });
 
 /* ── Event types panel: delete button for admin users only ─────────────── */
@@ -111,7 +110,7 @@ async function viewerPage(browser: Browser): Promise<{ ctx: BrowserContext; page
 }
 
 /** Open the event types panel of the main card and capture it at desktop and phone width. */
-async function captureEventTypesPanel(page: Page, name: string, expectDelete: boolean): Promise<void> {
+async function captureEventTypesPanel(page: Page, expectDelete: boolean): Promise<void> {
   await page.setViewportSize(DESKTOP);
   await openDashboard(page);
   const card = page.locator('pawsistant-card').first();
@@ -119,25 +118,25 @@ async function captureEventTypesPanel(page: Page, name: string, expectDelete: bo
   await expect(card.locator('.event-type-row').first()).toBeVisible();
   await expect(card.locator('.et-btn.edit').first()).toBeVisible();
   await expect(card.locator('.et-btn.delete')).toHaveCount(expectDelete ? await card.locator('.event-type-row').count() : 0);
-  await card.screenshot({ path: `${OUT}/${name}.png` });
+  await docShot(page, expectDelete ? 'event-types-admin' : 'event-types-non-admin', { element: card });
 
   await page.setViewportSize(PHONE);
   await openDashboard(page);
   await card.locator('#et-gear-btn').click();
   await expect(card.locator('.event-type-row').first()).toBeVisible();
   await expect(card.locator('.et-btn.delete')).toHaveCount(expectDelete ? await card.locator('.event-type-row').count() : 0);
-  await card.screenshot({ path: `${OUT}/${name}-mobile.png` });
+  await docShot(page, expectDelete ? 'event-types-admin-mobile' : 'event-types-non-admin-mobile', { element: card });
 }
 
 test('capture event types panel for admin and non-admin users', async ({ page, browser }) => {
   // The admin session comes from global-setup.
   await openDashboard(page);
   await ensureViewerUser(page);
-  await captureEventTypesPanel(page, 'event-types-admin', true);
+  await captureEventTypesPanel(page, true);
 
   const { ctx, page: vpage } = await viewerPage(browser);
   try {
-    await captureEventTypesPanel(vpage, 'event-types-non-admin', false);
+    await captureEventTypesPanel(vpage, false);
   } finally {
     await ctx.close();
   }
@@ -148,6 +147,7 @@ test('capture event types panel for admin and non-admin users', async ({ page, b
 for (const [name, size] of [['desktop', DESKTOP], ['phone', PHONE]] as const) {
   test(`capture pending log entry screenshots (${name})`, async ({ page }) => {
     test.setTimeout(90_000);
+    const desktop = name === 'desktop';
     await page.setViewportSize(size);
     // The log_event call gets no answer until `answer` is set. Other messages pass.
     let answer = false;
@@ -174,17 +174,17 @@ for (const [name, size] of [['desktop', DESKTOP], ['phone', PHONE]] as const) {
 
     await hold();
     await expect(card.locator('.event-row.pending')).toContainText('Saving…');
-    await card.screenshot({ path: `${OUT}/pending-1-saving-${name}.png` });
+    await docShot(page, desktop ? 'pending-1-saving-desktop' : 'pending-1-saving-phone', { element: card });
 
     await expect(card.locator('.event-row.failed')).toContainText('Not saved yet', { timeout: 20_000 });
-    await card.screenshot({ path: `${OUT}/pending-2-not-saved-${name}.png` });
+    await docShot(page, desktop ? 'pending-2-not-saved-desktop' : 'pending-2-not-saved-phone', { element: card });
 
     // A late answer is not possible here (the call is lost), so Retry sends it again.
     answer = true;
     await card.locator('.retry-btn').click();
     await expect(card.locator('.event-row[data-pending-id]')).toHaveCount(0);
     await expect(card.locator('#timeline-body .event-row').first().locator('.delete-btn')).toHaveCount(1);
-    await card.screenshot({ path: `${OUT}/pending-3-saved-${name}.png` });
+    await docShot(page, desktop ? 'pending-3-saved-desktop' : 'pending-3-saved-phone', { element: card });
   });
 }
 
@@ -195,6 +195,7 @@ test.describe('capture confirmation dialogs', () => {
 
   for (const [name, size] of [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]] as const) {
     test(`capture ${name}`, async ({ page }) => {
+      const desktop = name === 'desktop';
       await page.setViewportSize(size);
       await openDashboard(page);
       const alert = page.locator('.pw-confirm-scrim [role="alertdialog"]');
@@ -204,7 +205,7 @@ test.describe('capture confirmation dialogs', () => {
       const row = card.locator('.event-row', { hasText: 'Heartworm pill' }).first();
       await row.locator('.delete-btn').click();
       await expect(alert).toBeVisible();
-      await page.screenshot({ path: `${OUT}/confirm-entry-${name}.png` });
+      await docShot(page, desktop ? 'confirm-entry-desktop' : 'confirm-entry-phone');
       await page.keyboard.press('Escape');
 
       // 2. Delete an event type.
@@ -214,7 +215,7 @@ test.describe('capture confirmation dialogs', () => {
       }).toPass({ timeout: 30_000 });
       await card.locator('.et-btn.delete[data-et-key="medicine"]').click();
       await expect(alert).toBeVisible();
-      await page.screenshot({ path: `${OUT}/confirm-type-${name}.png` });
+      await docShot(page, desktop ? 'confirm-type-desktop' : 'confirm-type-phone');
       await page.keyboard.press('Escape');
 
       // 3. Stop using a supply. Home Keeper is not in the test setup, so the card
@@ -228,7 +229,7 @@ test.describe('capture confirmation dialogs', () => {
       await card.locator('#et-form-submit').click();
       await expect(alert).toBeVisible();
       await expect(alert.locator('.pw-confirm-title')).toContainText('Poop bag rolls');
-      await page.screenshot({ path: `${OUT}/confirm-supply-${name}.png` });
+      await docShot(page, desktop ? 'confirm-supply-desktop' : 'confirm-supply-phone');
       await page.keyboard.press('Escape');
     });
   }

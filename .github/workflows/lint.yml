@@ -47,3 +47,7 @@ jobs:
       - run: pip install PyYAML==6.0.2
       - name: Check the docs (drift, coverage, length, history, links)
         run: python3 ci/docs.py check --base origin/${{ github.base_ref || 'main' }}
+      # docs/image-manifest.json against the pages and the captures, with no Home
+      # Assistant, so a typo in an image name fails here in seconds.
+      - name: Check the guide images (manifest, pages, docShot names)
+        run: python3 ci/check_images.py
