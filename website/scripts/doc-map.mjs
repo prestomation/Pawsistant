@@ -15,6 +15,22 @@ import {posix} from 'node:path';
 export const USER_SECTIONS = [
   {slug: 'overview', title: 'Overview', group: 'start'},
   {slug: 'installation', title: 'Installation', group: 'start'},
+  {slug: 'pets', title: 'Pets', group: 'start'},
+  {slug: 'logging', title: 'Log an event', group: 'logs'},
+  {slug: 'event-types', title: 'Event types', group: 'logs'},
+  {slug: 'supplies', title: 'Supplies', group: 'logs'},
+  {slug: 'card', title: 'The card', group: 'views'},
+  {slug: 'button-card', title: 'The button card', group: 'views'},
+  {slug: 'sensors', title: 'Sensors', group: 'views'},
+  {slug: 'services', title: 'Services', group: 'automation'},
+  {slug: 'events', title: 'Events and entities', group: 'automation'},
+  {slug: 'examples', title: 'Automation examples', group: 'automation'},
+  {slug: 'import-export', title: 'Import and export', group: 'reference'},
+  {slug: 'home-keeper', title: 'Home Keeper', group: 'reference'},
+  {slug: 'settings', title: 'Settings', group: 'reference'},
+  {slug: 'upgrade', title: 'Upgrade', group: 'reference'},
+  {slug: 'localization', title: 'Localization', group: 'reference'},
+  {slug: 'troubleshooting', title: 'Troubleshooting', group: 'reference'},
 ];
 
 // Sidebar categories for the User Guide, in order. Each USER_SECTIONS entry names
@@ -22,6 +38,10 @@ export const USER_SECTIONS = [
 // the directory and the sidebar category.
 export const GUIDE_GROUPS = [
   {dir: 'start', label: 'Start'},
+  {dir: 'logs', label: 'Logs'},
+  {dir: 'views', label: 'Views'},
+  {dir: 'automation', label: 'Automate and extend'},
+  {dir: 'reference', label: 'Reference'},
 ];
 
 // Where a User Guide page is authored, relative to the repository root.
