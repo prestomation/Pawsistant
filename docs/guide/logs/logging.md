@@ -56,7 +56,8 @@ at once as a faded row with the text **Saving…**.
   shows **Not saved yet** with **Retry** and **Discard**.
 - **Retry** sends the log again. Before it sends, Pawsistant reads the event log. If the
   first log did arrive, **Retry** does not make a second event.
-- **Discard** removes the pending row.
+- **Discard** asks first, then removes the pending row. If the log still reaches Home Assistant
+  later, Pawsistant removes it.
 
 A pending entry exists only in the open page. Closing the page removes it.
 

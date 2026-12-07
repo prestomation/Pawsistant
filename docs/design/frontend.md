@@ -4,7 +4,7 @@ summary: The 2 dashboard cards, their editors and the shared modules that make t
 implements:
   - custom_components/pawsistant/frontend/src/**/*.ts
 related: [architecture, data-model, home-keeper-link]
-source_hash: 13812a6ce190
+source_hash: 227f55b3ebf6
 ---
 
 # Frontend
@@ -54,7 +54,8 @@ overrides. The button card config has `dog`, `buttons`, `show_title`, `show_even
   delete calls `delete_event`. The event type panel calls the event type services.
 - A tap that fails does not vanish. `pending.ts` keeps an in-memory entry that is
   saving, failed or saved. A failed entry has Retry and Discard. Retry first reads the log,
-  so a lost reply makes no second event.
+  so a lost reply makes no second event. Discard asks first, in the delete dialog. If a send
+  is still open and its answer comes later, the card removes the event that it made.
 
 ### Shared modules
 
@@ -65,7 +66,7 @@ overrides. The button card config has `dog`, `buttons`, `show_title`, `show_even
 | `forms.ts`, `standalone-forms.ts`, `form-fields.ts` | The log, weight and edit forms |
 | `time-chooser.ts` | The minutes-ago slider and the date and time input. A future time is refused |
 | `timeline-render.ts`, `standalone-timeline.ts` | The event rows and the popup log |
-| `confirm-dialog.ts`, `confirm-texts.ts` | The delete dialog and its texts |
+| `confirm-dialog.ts`, `confirm-texts.ts` | The dialog for a delete or a Discard, and its texts |
 | `supply.ts` | The stock badge, the stock line, the toast and the Supplies dialog |
 | `interactions.ts` | Tap, hold, cooldown and the haptic event |
 | `i18n/` | `en.ts` is the typed source. Each locale is a dictionary of the same keys |

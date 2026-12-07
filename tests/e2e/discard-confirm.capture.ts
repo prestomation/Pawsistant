@@ -4,8 +4,8 @@
  */
 import { test, expect } from '@playwright/test';
 import { openDashboard } from './tests/helpers';
+import { docShot } from './shots';
 
-const OUT = process.env.SHOT_DIR || '/tmp/pawsistant-shots';
 const VIEWS = [
   { name: 'desktop', size: { width: 1280, height: 900 } },
   { name: 'phone', size: { width: 390, height: 844 } },
@@ -13,6 +13,7 @@ const VIEWS = [
 
 for (const v of VIEWS) {
   test(`capture the Discard dialog (${v.name})`, async ({ page }) => {
+    const desktop = v.name === 'desktop';
     await page.setViewportSize(v.size);
     // Every log_event call fails, so the row becomes "Not saved yet".
     await page.routeWebSocket(/\/api\/websocket$/, (ws) => {
@@ -44,6 +45,6 @@ for (const v of VIEWS) {
     await row.locator('.discard-btn').click();
     await expect(page.locator('.pw-confirm-modal')).toBeVisible();
     await page.waitForTimeout(300);
-    await page.screenshot({ path: `${OUT}/discard-confirm-${v.name}.png` });
+    await docShot(page, desktop ? 'discard-confirm-desktop' : 'discard-confirm-phone');
   });
 }
