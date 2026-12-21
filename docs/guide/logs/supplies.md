@@ -63,4 +63,10 @@ completed, from Pawsistant or from Home Keeper. It gives the stock back on an un
 there is no care schedule, Pawsistant takes the stock at the log and gives it back when
 you delete the event.
 
+In Home Keeper 0.35.0 or newer you can link more parts to the task, such as pill pockets.
+Pawsistant changes only the link that it made.
+
+A task can still take an old supply if you cleared it before you updated Pawsistant. Then
+remove that part from the task in Home Keeper.
+
 If you remove Pawsistant, the appliance stays in Home Keeper with your counts.

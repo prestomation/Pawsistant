@@ -5,7 +5,7 @@ implements:
   - custom_components/pawsistant/store.py
   - custom_components/pawsistant/import_export.py
 related: [architecture, home-keeper-link]
-source_hash: f9f2cf983ad6
+source_hash: f10a5539e089
 ---
 
 # Data model
@@ -34,7 +34,7 @@ Pawsistant keeps its data in the `.storage` directory of Home Assistant. Only
 
 | File | Content |
 | --- | --- |
-| `.storage/pawsistant` | Pets, the known years, the event type overrides, the button metrics, the care schedules and the shown types |
+| `.storage/pawsistant` | Pets, the known years, the event type overrides, the button metrics, the care schedules, the shown types and the links from tasks to supplies |
 | `.storage/pawsistant_events_YYYY` | The events of 1 year, newest first |
 
 The store loads the current year and the year before at setup. It loads an older year
@@ -54,6 +54,8 @@ first load.
 - The value of a weight is always in pounds. The card converts it for display.
 - An event can have a `supply_draw` key. It holds what Home Keeper took, so a delete of
   the event gives the same amount back.
+- `supply_links` maps a Home Keeper task id to the part that Pawsistant linked to it. The
+  export leaves it out, because the ids are valid on 1 install only.
 - The shown types of a pet are in the meta file, under `shown_types_` and the pet name.
 
 ### Event type registry

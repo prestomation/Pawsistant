@@ -166,8 +166,19 @@ async def update_stock(
     )
 
 
+def takes_part_list(hass: HomeAssistant) -> bool:
+    """True when ``set_task_consumable`` takes a ``parts`` list (Home Keeper 0.35.0)."""
+    service = hass.services.async_services_for_domain(HK_DOMAIN).get("set_task_consumable")
+    fields = getattr(getattr(service, "schema", None), "schema", None)
+    return isinstance(fields, dict) and "parts" in fields
+
+
 async def sync_links(hass: HomeAssistant, store) -> None:
-    """Link each care task to its event type's supply, and unlink the rest."""
+    """Link each care task to its event type's supply, and unlink the rest.
+
+    The store records each link that we make. A link that is not on record belongs to
+    the user, and stays.
+    """
     schedules = store.get_care_schedules()
     if not schedules or not _has(hass, "set_task_consumable"):
         return
@@ -175,8 +186,27 @@ async def sync_links(hass: HomeAssistant, store) -> None:
     if resp is None:
         return
     tasks = {t["id"]: t for t in resp.get("tasks") or [] if t.get("id")}
-    for data in supplies.plan_links(schedules, store.get_event_types(), tasks):
-        await _call(hass, "set_task_consumable", data)
+    list_form = takes_part_list(hass)
+    made = store.get_supply_links()
+    for step in supplies.plan_links(schedules, store.get_event_types(), tasks, made):
+        task_id, parts = step["task_id"], step["parts"]
+        if parts is not None:
+            as_list = list_form or "parts" in (tasks[task_id].get("source") or {})
+            data = supplies.link_call(task_id, parts, as_list=as_list)
+            if data is None:
+                _LOGGER.warning(
+                    "The Home Keeper task %s already takes a part that you linked. "
+                    "Update Home Keeper to 0.35.0 or newer to also link the supply",
+                    task_id,
+                )
+                continue
+            if await _call(hass, "set_task_consumable", data) is None:
+                continue
+        await store.set_supply_link(task_id, step["made"])
+    # Forget the tasks that are gone.
+    current = {s.get("task_id") for s in store.get_care_schedules().values()}
+    for task_id in made.keys() - current:
+        await store.set_supply_link(task_id, None)
 
 
 def stock_entity_id(hass: HomeAssistant, asset_id: str, part_id: str) -> str | None:

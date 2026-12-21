@@ -4,7 +4,9 @@
 # sync against the real contract. Installed straight from git — no PyPI publish
 # required. Kept in its OWN file (not requirements-test.txt) so a git/availability
 # hiccup can't break the unrelated Docker integration job; only the cross-integration
-# test depends on it, and that test skips if the import is missing.
+# test depends on it. That test skips if the import is missing, except in the coverage
+# job, which sets REQUIRE_HOME_KEEPER=1 and also runs each week. Home Keeper main needs a
+# current Home Assistant, so install it with the Python that Home Assistant needs.
 #
 # Home Keeper's contribution contract + test fake are on main now (prestomation/
 # ha-home-keeper PR #6 merged). Track main so this can't break: PR #6 was squash-merged,

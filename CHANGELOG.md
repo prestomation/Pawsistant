@@ -15,6 +15,9 @@ All notable changes to Pawsistant will be documented in this file.
   as all other event types do. The edit form shows the saved note and keeps it.
 
 ### Fixed
+- **Supply links with Home Keeper 0.35.0 or newer.** When you clear the supply of an event
+  type, its care task now stops taking that supply. Other parts that you link to the task in
+  Home Keeper now stay after a restart.
 - **Discard asks first.** Discard on a "Not saved yet" row now opens the same dialog, with the
   entry named. If a discarded entry still reaches Home Assistant later, the card removes it.
 

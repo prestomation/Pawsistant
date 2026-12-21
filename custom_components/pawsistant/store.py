@@ -9,6 +9,7 @@ Storage layout in HA's .storage directory:
                  "event_types": {...user overrides...},
                  "button_metrics": {...user overrides...},
                  "care_schedules": {schedule_id: {...}},
+                 "supply_links": {task_id: {asset_id, part_id}},
                  "shown_types_{dog name slug}": [...]}
 
     pawsistant_events_2025
@@ -51,7 +52,14 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DEFAULT_EVENT_TYPES, DEFAULT_BUTTON_METRICS, CONF_EVENT_TYPES, CONF_BUTTON_METRICS, CONF_CARE_SCHEDULES
+from .const import (
+    CONF_BUTTON_METRICS,
+    CONF_CARE_SCHEDULES,
+    CONF_EVENT_TYPES,
+    CONF_SUPPLY_LINKS,
+    DEFAULT_BUTTON_METRICS,
+    DEFAULT_EVENT_TYPES,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -477,6 +485,21 @@ class PawsistantStore:
         schedule.update(changes)
         await self._save_meta()
         return schedule
+
+    def get_supply_links(self) -> dict[str, dict[str, Any]]:
+        """The ``{asset_id, part_id}`` that Pawsistant linked to each Home Keeper task."""
+        return dict(self._meta.get(CONF_SUPPLY_LINKS, {}))
+
+    async def set_supply_link(self, task_id: str, link: dict[str, Any] | None) -> None:
+        """Record the part that Pawsistant linked to a task. None forgets it."""
+        links = self._meta.setdefault(CONF_SUPPLY_LINKS, {})
+        if links.get(task_id) == link:
+            return
+        if link is None:
+            del links[task_id]
+        else:
+            links[task_id] = link
+        await self._save_meta()
 
     async def remove_care_schedule(self, schedule_id: str) -> dict[str, Any] | None:
         """Remove a care schedule and return it (or None if it didn't exist)."""

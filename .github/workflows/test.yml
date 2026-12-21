@@ -81,6 +81,7 @@ jobs:
           else
             pip install pytest-homeassistant-custom-component
           fi
+          bash ci/pin-ha-packages.sh
 
       - name: Check the Home Assistant version
         run: python ci/check-ha-version.py ${{ matrix.ha }}
