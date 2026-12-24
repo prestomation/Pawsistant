@@ -67,6 +67,18 @@ def test_preview_captures_only_for_a_change_that_can_change_an_image() -> None:
         assert jobs[job]["permissions"] == {"contents": "read"}
 
 
+def test_only_a_preview_with_no_captures_accepts_a_missing_guide_image() -> None:
+    name = "DOCS_ALLOW_MISSING_GUIDE_IMAGES"
+    steps = _load("docs-preview.yml")["jobs"]["preview"]["steps"]
+    build = next(s for s in steps if s.get("name") == "Build")
+    assert build["env"][name] == (
+        "${{ needs.scope.outputs.capture == 'false' && '1' || '' }}"
+    )
+    for path in WORKFLOWS.glob("*.yml"):
+        uses = path.read_text(encoding="utf-8").count(name)
+        assert uses == (1 if path.name == "docs-preview.yml" else 0), path.name
+
+
 def test_the_action_resets_home_assistant_for_each_capture() -> None:
     action = yaml.safe_load(
         (ROOT / ".github" / "actions" / "docs-shots" / "action.yml").read_text()

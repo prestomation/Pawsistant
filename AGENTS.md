@@ -43,7 +43,8 @@
 - **`CLAUDE.md` and `AGENTS.md` together are at most 250 lines.** A design doc is at most 150
   lines, a reference doc 300, a rules file 200. A prose line is at most 100 characters.
 - **Edit `docs/` and `CHANGELOG.md`, never the generated pages of `website/`.** Run
-  `cd website && npm run build` before you push a docs change.
+  `cd website && npm run build` before you push a docs change. If you have no guide images,
+  set `DOCS_ALLOW_MISSING_GUIDE_IMAGES=1` for it.
 - The `docs-audit` and `vale` jobs of `lint.yml` must pass. Vale checks the lines that a PR
   adds. The CI binary is stricter than a local one. Fix what CI reports.
 - **Each guide image is in `docs/image-manifest.json` with the capture that makes it,** and
