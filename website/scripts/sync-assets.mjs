@@ -6,6 +6,8 @@
 //   ci/capture-docs.sh and set DOCS_SHOT_DIR to its output directory. With no
 //   DOCS_SHOT_DIR, a local build takes the guide images that it finds in docs/images
 //   and warns about each one that is missing: run ci/capture-docs.sh to make them.
+//   The site build then fails on a missing image, unless it opts in
+//   (missing-images.mjs).
 // - asset: a committed image that a person makes by hand. It comes from docs/images.
 // - evidence: a PR screenshot. The site never shows it, so it is not copied.
 // A tree with no manifest (a release before the manifest) copies all of docs/images.
@@ -47,7 +49,8 @@ for (const [name, entry] of Object.entries(manifest.images ?? {})) {
 console.log(`[sync-assets] copied ${copied} images -> ${dest}`);
 if (missing.length > 0) {
   // The docs workflows check the capture output with ci/check_images.py --produced
-  // before the build, so a missing image here is a local build without captures.
+  // before the build, so a missing image here is a local build or a PR preview without
+  // captures.
   console.warn(
     `[sync-assets] ${missing.length} images are missing. Run ci/capture-docs.sh and set ` +
       `DOCS_SHOT_DIR to make them: ${missing.slice(0, 5).join(', ')}` +

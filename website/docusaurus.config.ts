@@ -1,6 +1,7 @@
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import {themes as prismThemes} from 'prism-react-renderer';
+import {missingImageHook} from './scripts/missing-images.mjs';
 
 // GitHub Pages serves the production site under /<repo>/. PR previews are deployed
 // under /<repo>/pr-preview/pr-<n>/, so the deploy workflows set DOCS_BASE_URL to keep
@@ -43,6 +44,8 @@ const config: Config = {
     format: 'detect',
     hooks: {
       onBrokenMarkdownLinks: 'warn',
+      // Strict, except in a PR preview with no captures (scripts/missing-images.mjs).
+      onBrokenMarkdownImages: missingImageHook('../docs/image-manifest.json'),
     },
   },
 

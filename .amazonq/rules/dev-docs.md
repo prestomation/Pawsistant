@@ -85,6 +85,9 @@ summary: How the dev docs are typed, capped and checked, and how to keep a desig
   `docs-preview.yml` run the captures (`.github/actions/docs-shots`), check the output and
   build the site from it. A failed capture fails the build, and the live site stays as it
   was. `website/scripts/sync-assets.mjs` copies guide and asset images only.
+- **A missing image fails the site build.** `DOCS_ALLOW_MISSING_GUIDE_IMAGES=1`
+  accepts a missing `guide` image of the manifest. Of the workflows, only `docs-preview.yml`
+  sets it, for a preview with no captures.
 - On github.com a guide page shows no images, because the docs site is the rendered guide.
 
 ## Keep the rules current
