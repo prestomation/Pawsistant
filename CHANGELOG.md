@@ -21,7 +21,7 @@ All notable changes to Pawsistant will be documented in this file.
 ### Fixed
 - **Linked parts stay on care tasks.** Pawsistant removed parts that you linked to a care task
   in Home Keeper 0.35.0 or newer when the event type uses a supply. This update stops the
-  loss but cannot bring removed parts back: check these tasks and add the parts again.
+  loss but cannot bring removed parts back. Check these tasks and add the parts again.
 - **A cleared supply leaves its care task.** With Home Keeper 0.35.0 or newer, the task could
   still take stock from a supply that you cleared. If you cleared a supply before this update,
   check the task in Home Keeper and remove that part.
