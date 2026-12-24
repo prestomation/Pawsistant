@@ -4,8 +4,12 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.26.0] - 2026-12-23
+
 ### Added
-- **Pending log entries.** A new entry shows in the log at once as a faded "Saving…" row, and turns solid when Home Assistant answers. After 15 seconds without an answer, or on an error, the row says "Not saved yet" with Retry and Discard; a button tap now sends the phone time, so a retry keeps it.
+- **Pending log entries.** A new entry shows in the log at once as a faded "Saving…" row. If
+  it is not saved after 15 seconds, or on an error, the row says "Not saved yet" with Retry,
+  which keeps the time of your tap, and Discard, which asks first.
 
 ### Changed
 - **Every delete asks first, in one dialog.** Deleting a log entry or an event type, and
@@ -15,11 +19,12 @@ All notable changes to Pawsistant will be documented in this file.
   as all other event types do. The edit form shows the saved note and keeps it.
 
 ### Fixed
-- **Supply links with Home Keeper 0.35.0 or newer.** When you clear the supply of an event
-  type, its care task now stops taking that supply. Other parts that you link to the task in
-  Home Keeper now stay after a restart.
-- **Discard asks first.** Discard on a "Not saved yet" row now opens the same dialog, with the
-  entry named. If a discarded entry still reaches Home Assistant later, the card removes it.
+- **Linked parts stay on care tasks.** Pawsistant removed parts that you linked to a care task
+  in Home Keeper 0.35.0 or newer when the event type uses a supply. This update stops the
+  loss but cannot bring removed parts back. Check these tasks and add the parts again.
+- **A cleared supply leaves its care task.** With Home Keeper 0.35.0 or newer, the task could
+  still take stock from a supply that you cleared. If you cleared a supply before this update,
+  check the task in Home Keeper and remove that part.
 
 ## [2.25.1] - 2026-11-07
 
