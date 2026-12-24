@@ -9,7 +9,7 @@ implements:
   - custom_components/pawsistant/config_flow.py
   - custom_components/pawsistant/diagnostics.py
 related: [data-model, frontend, home-keeper-link]
-source_hash: a5af70dd12f0
+source_hash: 1f7e71ac3de9
 ---
 
 # Architecture
