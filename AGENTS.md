@@ -99,6 +99,8 @@ When adding new sensors: always include `"dog": self._dog_name` in `extra_state_
 
 - `.github/workflows/test.yml` — frontend tests, `ruff check --select ASYNC .`, HACS validation, hassfest, and the Python unit tests on the oldest and the stable Home Assistant (`unit-ha`)
 - `.github/workflows/integration.yml` — Docker-based integration tests (CI only, not local), on stable and on the oldest Home Assistant. It saves the Home Assistant log (artifact `ha-log-<lane>`) and runs `ci/check_ha_log.py` on it as the last check (see "Blocking-call gates")
+- `.github/workflows/pytest_coverage.yml` — the Python tests with coverage, on the stable Home Assistant, and the only job that runs `tests/test_cross_integration.py`. It installs Home Keeper from its `main`, also runs each week, and sets `REQUIRE_HOME_KEEPER=1` so that a Home Keeper that does not import fails the job
+- `ci/pin-ha-packages.sh` — installs the `habluetooth` that the installed Home Assistant names. The unit jobs run it after pip
 - `.github/workflows/lint.yml` — `vale` (prose style of the lines a PR adds) and `docs-audit` (`python3 ci/docs.py check`)
 - `.github/workflows/docs-preview.yml` — builds the docs site for a PR and deploys a preview to `gh-pages` under `pr-preview/`
 - `.github/workflows/docs-deploy.yml` — builds the docs site and deploys it to the root of `gh-pages`. `release.yml` calls it after a stable release. It also runs by hand.

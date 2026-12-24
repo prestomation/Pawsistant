@@ -24,6 +24,8 @@ CONF_BUTTON_METRICS = "button_metrics"
 # Care schedules link a pet activity to a recurring task in the Home Keeper
 # integration (an optional, separate integration). See care_link.py.
 CONF_CARE_SCHEDULES = "care_schedules"
+# The part that Pawsistant linked to each Home Keeper task. See supply_link.py.
+CONF_SUPPLY_LINKS = "supply_links"
 
 # Recurrence options offered when scheduling a care activity. These mirror Home
 # Keeper's own recurrence model (floating = measured from completion; fixed =

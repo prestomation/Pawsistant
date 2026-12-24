@@ -218,50 +218,103 @@ def stock_unique_id(asset_id: str, part_id: str) -> str:
     return f"home_keeper_asset_{asset_id}_part_{part_id}_stock"
 
 
-def link_quantity(task: dict[str, Any]) -> tuple[str | None, str | None, Any]:
-    """The part link a Home Keeper task has now: ``(asset_id, part_id, quantity)``."""
-    link = (task.get("source") or {}).get("part")
-    if not isinstance(link, dict):
-        return None, None, None
-    return link.get("asset_id"), link.get("part_id"), link.get("quantity")
+def part_links(task: dict[str, Any]) -> list[dict[str, Any]]:
+    """The parts a Home Keeper task takes: ``[{asset_id, part_id, quantity?}]``.
+
+    Home Keeper 0.35.0 and newer keep a list in ``source.parts``. Older ones keep 1 link
+    in ``source.part``. A list that is there wins.
+    """
+    source = task.get("source") or {}
+    raw = source.get("parts") if "parts" in source else [source.get("part")]
+    return [
+        {
+            key: link[key]
+            for key in ("asset_id", "part_id", "quantity")
+            if link.get(key) is not None
+        }
+        for link in raw or []
+        if isinstance(link, dict) and link.get("asset_id") and link.get("part_id")
+    ]
+
+
+def part_ref(link: dict[str, Any] | None) -> tuple[str, str] | None:
+    """The ``(asset_id, part_id)`` that names the part of a link, or None."""
+    return (link["asset_id"], link["part_id"]) if link else None
+
+
+def merge_links(
+    links: list[dict[str, Any]], want: dict[str, Any] | None, ours: dict[str, Any] | None
+) -> list[dict[str, Any]]:
+    """*links* with our link set to *want*, and every other link as it is.
+
+    *ours* names the part that Pawsistant linked before. Only that link can go. Any
+    other link belongs to the user.
+    """
+    merged: list[dict[str, Any]] = []
+    placed = want is None
+    for link in links:
+        if want is not None and part_ref(link) == part_ref(want):
+            merged.append(want)
+            placed = True
+        elif part_ref(link) != part_ref(ours):
+            merged.append(link)
+    return merged if placed else [*merged, want]
 
 
 def plan_links(
     schedules: dict[str, dict[str, Any]],
     event_types: dict[str, dict[str, Any]],
     tasks: dict[str, dict[str, Any]],
+    made: dict[str, dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """The ``set_task_consumable`` calls that make each care task match its supply.
+    """What to do for each care task, so that it takes the supply of its event type.
 
     A care schedule's task takes its event type's supply amount on each completion,
     so Home Keeper draws the stock whether the dose is logged here or checked in Home
-    Keeper. A task whose event type has no supply loses a link it has. A task that
-    already matches gets no call.
+    Keeper. A task whose event type has no supply loses the link that we made.
+
+    *made* maps a task id to the ``{asset_id, part_id}`` that Pawsistant linked. Each
+    step is ``{task_id, parts, made}``. ``parts`` is the full list to set, or None when
+    the task already matches. ``made`` is the link to keep on record after that.
     """
-    calls: list[dict[str, Any]] = []
+    steps: list[dict[str, Any]] = []
     for schedule in schedules.values():
         task = tasks.get(schedule.get("task_id") or "")
         if task is None:
             continue
         supply = event_type_supply(event_types.get(schedule.get("event_type") or ""))
-        have = link_quantity(task)
-        if supply is None:
-            if have[1] is not None:
-                calls.append({"task_id": task["id"], "asset_id": None, "part_id": None})
-            continue
-        want = (supply["asset_id"], supply["part_id"], float(supply["amount"]))
-        if have[0] == want[0] and have[1] == want[1] and have[2] is not None:
-            if float(have[2]) == want[2]:
-                continue
-        calls.append(
+        want = None
+        if supply is not None:
+            want = {
+                "asset_id": supply["asset_id"],
+                "part_id": supply["part_id"],
+                "quantity": float(supply["amount"]),
+            }
+        links = part_links(task)
+        merged = merge_links(links, want, made.get(task["id"]))
+        steps.append(
             {
                 "task_id": task["id"],
-                "asset_id": want[0],
-                "part_id": want[1],
-                "quantity": want[2],
+                "parts": None if merged == links else merged,
+                "made": want and {k: want[k] for k in ("asset_id", "part_id")},
             }
         )
-    return calls
+    return steps
+
+
+def link_call(
+    task_id: str, parts: list[dict[str, Any]], *, as_list: bool
+) -> dict[str, Any] | None:
+    """The ``home_keeper.set_task_consumable`` data that sets *parts* on a task.
+
+    A Home Keeper before 0.35.0 (*as_list* False) takes 1 part. None when *parts* has
+    more, because the call would drop a link that the user made.
+    """
+    if as_list:
+        return {"task_id": task_id, "parts": parts}
+    if len(parts) > 1:
+        return None
+    return {"task_id": task_id, **(parts[0] if parts else {"asset_id": None, "part_id": None})}
 
 
 def with_stock_entities(

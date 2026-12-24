@@ -6,20 +6,32 @@ sys.modules). It uses Home Keeper's published test fake
 contract — the real service names and the real ``home_keeper_task_completed`` event
 — without standing up Home Keeper's own UI/storage.
 
-Home Keeper is a git test dependency (see requirements-test.txt); if it isn't
-installed the test skips rather than fails, so the rest of the suite still runs.
+Home Keeper is a git test dependency (see requirements-cross-integration.txt); if it
+isn't installed the test skips rather than fails, so the rest of the suite still runs.
+CI sets ``REQUIRE_HOME_KEEPER=1``. Then nothing skips, and a Home Keeper that does not
+install or import is a failure.
 """
 
+import importlib
+import importlib.util
+import os
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
 pytestmark = pytest.mark.real_ha
 
-# Skip cleanly when the Home Keeper test dependency isn't installed.
-testing = pytest.importorskip("home_keeper.testing")
+# Skip cleanly when the Home Keeper test dependency isn't installed, except in CI.
+REQUIRE_HOME_KEEPER = os.environ.get("REQUIRE_HOME_KEEPER") == "1"
+if REQUIRE_HOME_KEEPER:
+    testing = importlib.import_module("home_keeper.testing")
+else:
+    testing = pytest.importorskip("home_keeper.testing")
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
+from pytest_homeassistant_custom_component.common import (  # noqa: E402
+    MockConfigEntry,
+    async_capture_events,
+)
 
 from custom_components.pawsistant import care_link  # noqa: E402
 from custom_components.pawsistant.const import DOMAIN  # noqa: E402
@@ -29,7 +41,8 @@ from custom_components.pawsistant.const import DOMAIN  # noqa: E402
 # rather than fail against an older one, matching how this module treats Home Keeper
 # missing entirely.
 requires_hk_undo = pytest.mark.skipif(
-    not hasattr(testing.FakeHomeKeeper, "fire_user_uncompletion"),
+    not REQUIRE_HOME_KEEPER
+    and not hasattr(testing.FakeHomeKeeper, "fire_user_uncompletion"),
     reason="installed Home Keeper predates the task_uncompleted ts/origin contract",
 )
 
@@ -605,8 +618,35 @@ async def test_import_of_a_new_cadence_replaces_the_task(
 # stock back, and a fake that does the same.
 
 requires_hk_supplies = pytest.mark.skipif(
-    not hasattr(testing.FakeHomeKeeper, "_return_stock_drawn"),
+    not REQUIRE_HOME_KEEPER
+    and not hasattr(testing.FakeHomeKeeper, "_return_stock_drawn"),
     reason="installed Home Keeper predates the stock report and the stock undo",
+)
+
+
+def _links(hk, task_id):
+    """The parts a task takes. Home Keeper before 0.35.0 keeps 1 in ``source.part``."""
+    source = hk.tasks[task_id]["source"]
+    if "parts" in source:
+        return source["parts"]
+    return [source["part"]] if "part" in source else []
+
+
+async def _add_user_part(hass, hk, name="Pill pockets"):
+    """An appliance and a part that the user made in Home Keeper."""
+    await hass.services.async_call(
+        "home_keeper", "add_asset", {"name": "Cupboard", "kind": "virtual"}, blocking=True
+    )
+    asset = next(a for a in hk.assets.values() if a["name"] == "Cupboard")
+    part = {"id": "user-part", "name": name, "type": "consumable", "stock": 5}
+    asset["parts"] = [part]
+    return asset, part
+
+
+requires_hk_part_list = pytest.mark.skipif(
+    not REQUIRE_HOME_KEEPER
+    and importlib.util.find_spec("home_keeper.deprecations") is None,
+    reason="installed Home Keeper predates the list of parts on a task (0.35.0)",
 )
 
 
@@ -754,8 +794,9 @@ async def test_a_scheduled_dose_is_drawn_once_from_either_side(
     )
     await hass.async_block_till_done()
     asset, part = _our_part(hk, "Carprofen 75 mg")
-    assert hk.tasks[task_id]["source"]["part"]["part_id"] == part["id"]
-    assert hk.tasks[task_id]["source"]["part"]["quantity"] == 1
+    [link] = _links(hk, task_id)
+    assert link["part_id"] == part["id"]
+    assert link["quantity"] == 1
 
     # Logged here: Home Keeper draws it through the task, and we draw nothing.
     await hass.services.async_call(
@@ -778,9 +819,13 @@ async def test_a_scheduled_dose_is_drawn_once_from_either_side(
     await hass.async_block_till_done()
     assert part["stock"] == 8
 
-    # A second sync changes nothing.
+    # A second sync changes nothing, and calls nothing.
+    calls = async_capture_events(hass, "call_service")
     await supply_link.sync_links(hass, store)
-    assert hk.tasks[task_id]["source"]["part"]["asset_id"] == asset["id"]
+    await hass.async_block_till_done()
+    assert [c.data["service"] for c in calls] == ["list_tasks"]
+    [link] = _links(hk, task_id)
+    assert (link["asset_id"], link["part_id"]) == (asset["id"], part["id"])
 
 
 @requires_hk_supplies
@@ -800,14 +845,14 @@ async def test_clearing_a_supply_unlinks_the_task_and_drops_an_uncounted_part(
         {"event_type": "medicine", "supply": {"name": "Carprofen 75 mg"}},
         blocking=True,
     )
-    assert "part" in hk.tasks[task_id]["source"]
+    assert len(_links(hk, task_id)) == 1
 
     await hass.services.async_call(
         DOMAIN, "update_event_type", {"event_type": "medicine", "supply": None},
         blocking=True,
     )
     await hass.async_block_till_done()
-    assert "part" not in hk.tasks[task_id]["source"]
+    assert _links(hk, task_id) == []
     assert "pawsistant" in hk.tasks[task_id]["source"], "our own namespace stays"
     assert "supply" not in store.get_event_types()["medicine"]
     from custom_components.pawsistant import supplies
@@ -872,7 +917,7 @@ async def test_a_replaced_task_keeps_its_supply_link(hass, enable_custom_integra
     )
     await hass.async_block_till_done()
     _asset, part = _our_part(hk, "Carprofen 75 mg")
-    assert hk.tasks[old_task_id]["source"]["part"]["part_id"] == part["id"]
+    assert [link["part_id"] for link in _links(hk, old_task_id)] == [part["id"]]
 
     data = await _export_data(hass)
     data["care_schedules"][0]["interval"] = 3
@@ -881,6 +926,149 @@ async def test_a_replaced_task_keeps_its_supply_link(hass, enable_custom_integra
     assert report["ok"] is True
     [task] = _our_tasks(hk)
     assert task["id"] != old_task_id
-    link = task["source"]["part"]
+    [link] = _links(hk, task["id"])
     assert link["part_id"] == part["id"]
     assert link["quantity"] == 2
+
+
+@requires_hk_part_list
+@pytest.mark.asyncio
+async def test_a_part_that_the_user_added_to_a_care_task_stays(
+    hass, enable_custom_integrations
+):
+    """A start, a new supply and no supply each leave the user's own part on the task."""
+    from custom_components.pawsistant import supply_link
+
+    hk = await testing.async_setup_fake_home_keeper(hass)
+    _add_home_keeper_entry(hass)
+    entry = await _setup_pawsistant(hass)
+    store = entry.runtime_data.store
+    dog_id = next(iter(store.get_dogs()))
+    task_id = await _make_linked_schedule(hass, store, dog_id)
+
+    async def _set_supply(supply):
+        await hass.services.async_call(
+            DOMAIN,
+            "update_event_type",
+            {"event_type": "medicine", "supply": supply},
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+
+    await _set_supply({"name": "Carprofen 75 mg", "amount": 1})
+    _, carprofen = _our_part(hk, "Carprofen 75 mg")
+    asset, part = await _add_user_part(hass, hk)
+    own = {"asset_id": asset["id"], "part_id": part["id"], "quantity": 2}
+    await hass.services.async_call(
+        "home_keeper",
+        "set_task_consumable",
+        {"task_id": task_id, "parts": [*_links(hk, task_id), own]},
+        blocking=True,
+    )
+
+    # Home Assistant starts again.
+    await supply_link.sync_links(hass, store)
+    assert [link["part_id"] for link in _links(hk, task_id)] == [carprofen["id"], part["id"]]
+
+    await _set_supply({"name": "Gabapentin", "amount": 1})
+    _, gabapentin = _our_part(hk, "Gabapentin")
+    assert {link["part_id"] for link in _links(hk, task_id)} == {
+        gabapentin["id"],
+        part["id"],
+    }
+
+    await _set_supply(None)
+    assert _links(hk, task_id) == [own]
+    await supply_link.sync_links(hass, store)
+    assert _links(hk, task_id) == [own]
+
+
+@requires_hk_part_list
+@pytest.mark.asyncio
+async def test_the_service_schema_of_home_keeper_shows_the_list_form(hass):
+    """The fake takes any data, so read the schema that Home Keeper really registers."""
+    import home_keeper
+    from custom_components.pawsistant import supply_link
+
+    async def _handler(call):
+        return None
+
+    hass.services.async_register(
+        "home_keeper",
+        "set_task_consumable",
+        _handler,
+        home_keeper.SET_TASK_CONSUMABLE_SCHEMA,
+    )
+    assert supply_link.takes_part_list(hass) is True
+
+
+@requires_hk_supplies
+@pytest.mark.asyncio
+async def test_an_old_home_keeper_keeps_the_1_part_that_the_user_linked(
+    hass, enable_custom_integrations, caplog
+):
+    """Before 0.35.0 a task takes 1 part, in ``source.part``. The user's part stays."""
+    from custom_components.pawsistant import supply_link
+
+    hk = await testing.async_setup_fake_home_keeper(hass)
+    _add_home_keeper_entry(hass)
+    entry = await _setup_pawsistant(hass)
+    store = entry.runtime_data.store
+    dog_id = next(iter(store.get_dogs()))
+    task_id = await _make_linked_schedule(hass, store, dog_id)
+    asset, part = await _add_user_part(hass, hk)
+    own = {"asset_id": asset["id"], "part_id": part["id"], "manual": True}
+    hk.tasks[task_id]["source"]["part"] = own
+
+    await hass.services.async_call(
+        DOMAIN,
+        "update_event_type",
+        {"event_type": "medicine", "supply": {"name": "Carprofen 75 mg"}},
+        blocking=True,
+    )
+    await supply_link.sync_links(hass, store)
+    assert hk.tasks[task_id]["source"]["part"] == own
+    assert store.get_supply_links() == {}
+    assert "Update Home Keeper to 0.35.0" in caplog.text
+
+
+@requires_hk_supplies
+@pytest.mark.asyncio
+async def test_a_failed_unlink_is_tried_again(hass, enable_custom_integrations):
+    """The record of our link stays until Home Keeper takes the change."""
+    from custom_components.pawsistant import supply_link
+
+    hk = await testing.async_setup_fake_home_keeper(hass)
+    _add_home_keeper_entry(hass)
+    entry = await _setup_pawsistant(hass)
+    store = entry.runtime_data.store
+    dog_id = next(iter(store.get_dogs()))
+    task_id = await _make_linked_schedule(hass, store, dog_id)
+    await store.set_supply_link("gone", {"asset_id": "a", "part_id": "p"})
+    await hass.services.async_call(
+        DOMAIN,
+        "update_event_type",
+        {"event_type": "medicine", "supply": {"name": "Carprofen 75 mg"}},
+        blocking=True,
+    )
+    assert list(store.get_supply_links()) == [task_id], "a task that is gone is forgotten"
+
+    call = supply_link._call
+
+    async def _fail(hass_, service, data, **kwargs):
+        if service == "set_task_consumable":
+            return None
+        return await call(hass_, service, data, **kwargs)
+
+    with patch.object(supply_link, "_call", new=_fail):
+        await hass.services.async_call(
+            DOMAIN,
+            "update_event_type",
+            {"event_type": "medicine", "supply": None},
+            blocking=True,
+        )
+    assert len(_links(hk, task_id)) == 1
+
+    await supply_link.sync_links(hass, store)
+    assert _links(hk, task_id) == []
+    assert store.get_supply_links() == {}

@@ -6,6 +6,9 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+  # Home Keeper changes when this repository does not. Test against its main each week.
+  schedule:
+    - cron: "23 5 * * 1"
 
 jobs:
   tests:
@@ -28,10 +31,12 @@ jobs:
         # branch via the local git remote, which needs the checkout token.
         uses: actions/checkout@v4
 
+      # At or above the Python floor of the newest Home Assistant. Below it, pip goes
+      # back to an old Home Assistant that Home Keeper main cannot run on.
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
           cache: 'pip'
 
       - name: Install test dependencies
@@ -41,11 +46,19 @@ jobs:
           # Unit tests need HA pytest fixtures + mocks (which pulls in pytest-socket)
           pip install pytest-homeassistant-custom-component
           # Home Keeper's test fake, for tests/test_cross_integration.py only. Kept
-          # separate so a git-availability hiccup can't break other jobs; the test
-          # skips if the import is unavailable.
+          # separate so a git-availability hiccup can't break other jobs.
           pip install -r requirements-cross-integration.txt
+          bash ci/pin-ha-packages.sh
+          pip install packaging
+
+      - name: Check the Home Assistant version
+        run: python ci/check-ha-version.py stable
 
       - name: Run unit tests with coverage
+        env:
+          # The cross-integration tests must run here. They fail, and do not skip,
+          # when Home Keeper does not install or import.
+          REQUIRE_HOME_KEEPER: "1"
         run: |
           # Run real-HA tests first (before any mock contamination)
           python -m pytest tests/test_sensor_utils.py tests/test_cross_integration.py \
@@ -63,6 +76,7 @@ jobs:
 
       - name: "Generate coverage Comment (and possibly Post to PR)"
         id: coverage_comment
+        if: github.event_name != 'schedule'
         uses: py-cov-action/python-coverage-comment-action@v3
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

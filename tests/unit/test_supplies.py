@@ -234,11 +234,28 @@ def test_stock_unique_id_matches_home_keeper():
 # ── linking care tasks ────────────────────────────────────────────────────────
 
 
-def _task(task_id="t1", link=None):
+def _task(link=None, shape="parts"):
+    """A care task. *shape* is the key of the Home Keeper version: a list or 1 dict."""
     source = {"pawsistant": {"schedule_id": "s1"}}
     if link is not None:
-        source["part"] = link
-    return {"id": task_id, "source": source}
+        source[shape] = [link] if shape == "parts" else {**link, "manual": True}
+    return {"id": "t1", "source": source}
+
+
+both_shapes = pytest.mark.parametrize("shape", ["parts", "part"])
+WANT = {"asset_id": "a1", "part_id": "p2", "quantity": 0.5}
+MADE = {"asset_id": "a1", "part_id": "p2"}
+OWN = {"asset_id": "cupboard", "part_id": "pockets"}
+
+
+def _plan(task, supply=None, made=None):
+    """The 1 step for *task*, with the link that is on record."""
+    types = {"carprofen": {"name": "Carprofen", "supply": supply}}
+    [step] = supplies.plan_links(
+        _schedules(), types, {"t1": task}, {"t1": made} if made else {}
+    )
+    assert step["task_id"] == "t1"
+    return step["parts"], step["made"]
 
 
 def _schedules():
@@ -246,19 +263,15 @@ def _schedules():
 
 
 def test_a_care_task_is_linked_to_its_supply():
-    types = {"carprofen": {"name": "Carprofen", "supply": _supply("p2", 0.5)}}
-    calls = supplies.plan_links(_schedules(), types, {"t1": _task()})
-    assert calls == [
-        {"task_id": "t1", "asset_id": "a1", "part_id": "p2", "quantity": 0.5}
-    ]
+    assert _plan(_task(), _supply("p2", 0.5)) == ([WANT], MADE)
 
 
-def test_a_matching_link_needs_no_call():
-    types = {"carprofen": {"name": "Carprofen", "supply": _supply("p2", 0.5)}}
-    link = {"asset_id": "a1", "part_id": "p2", "manual": True, "quantity": 0.5}
-    assert supplies.plan_links(_schedules(), types, {"t1": _task(link=link)}) == []
+@both_shapes
+def test_a_matching_link_needs_no_call_and_goes_on_record(shape):
+    assert _plan(_task(WANT, shape), _supply("p2", 0.5)) == (None, MADE)
 
 
+@both_shapes
 @pytest.mark.parametrize(
     "link",
     [
@@ -268,31 +281,65 @@ def test_a_matching_link_needs_no_call():
         {"asset_id": "a1", "part_id": "p2"},
     ],
 )
-def test_a_different_link_is_replaced(link):
-    types = {"carprofen": {"name": "Carprofen", "supply": _supply("p2", 0.5)}}
-    calls = supplies.plan_links(_schedules(), types, {"t1": _task(link=link)})
-    assert calls == [
-        {"task_id": "t1", "asset_id": "a1", "part_id": "p2", "quantity": 0.5}
-    ]
+def test_a_different_link_of_ours_is_replaced(link, shape):
+    made = {"asset_id": link["asset_id"], "part_id": link["part_id"]}
+    assert _plan(_task(link, shape), _supply("p2", 0.5), made) == ([WANT], MADE)
 
 
-def test_a_task_without_a_supply_loses_its_link():
-    types = {"carprofen": {"name": "Carprofen"}}
-    link = {"asset_id": "a1", "part_id": "p2", "quantity": 1}
-    calls = supplies.plan_links(_schedules(), types, {"t1": _task(link=link)})
-    assert calls == [{"task_id": "t1", "asset_id": None, "part_id": None}]
-    assert supplies.plan_links(_schedules(), types, {"t1": _task()}) == []
+@both_shapes
+def test_a_task_without_a_supply_loses_our_link(shape):
+    assert _plan(_task(WANT, shape), made=MADE) == ([], None)
+    assert _plan(_task(), made=MADE) == (None, None)
+
+
+@both_shapes
+def test_a_link_that_is_not_on_record_stays(shape):
+    assert _plan(_task(OWN, shape)) == (None, None)
+    assert _plan(_task(OWN, shape), made=MADE) == (None, None)
+    assert _plan(_task(OWN, shape), _supply("p2", 0.5)) == ([OWN, WANT], MADE)
+
+
+def test_only_our_link_of_a_list_changes():
+    task = _task()
+    old = {"asset_id": "a1", "part_id": "p3", "quantity": 1}
+    task["source"]["parts"] = [old, OWN]
+    made = {"asset_id": "a1", "part_id": "p3"}
+    assert _plan(task, _supply("p2", 0.5), made) == ([OWN, WANT], MADE)
+    assert _plan(task, made=made) == ([OWN], None)
 
 
 def test_a_schedule_whose_task_is_gone_is_skipped():
     types = {"carprofen": {"name": "Carprofen", "supply": _supply()}}
-    assert supplies.plan_links(_schedules(), types, {}) == []
+    assert supplies.plan_links(_schedules(), types, {}, {}) == []
 
 
-def test_link_quantity_reads_the_part_link():
+def test_part_links_reads_the_list_and_the_old_link():
     link = {"asset_id": "a1", "part_id": "p2", "quantity": 2}
-    assert supplies.link_quantity(_task(link=link)) == ("a1", "p2", 2)
-    assert supplies.link_quantity(_task()) == (None, None, None)
+    assert supplies.part_links(_task(link)) == [link]
+    assert supplies.part_links(_task(link, "part")) == [link]
+    assert supplies.part_links(_task()) == []
+    assert supplies.part_links({"source": None}) == []
+    # A list that is there wins, also when it is empty, and a bad entry is skipped.
+    assert supplies.part_links({"source": {"parts": [], "part": link}}) == []
+    assert supplies.part_links({"source": {"parts": [None, {"asset_id": "a1"}, link]}}) == [
+        link
+    ]
+
+
+def test_the_call_has_the_form_that_home_keeper_takes():
+    assert supplies.link_call("t1", [OWN, WANT], as_list=True) == {
+        "task_id": "t1",
+        "parts": [OWN, WANT],
+    }
+    assert supplies.link_call("t1", [], as_list=True) == {"task_id": "t1", "parts": []}
+    assert supplies.link_call("t1", [WANT], as_list=False) == {"task_id": "t1", **WANT}
+    assert supplies.link_call("t1", [], as_list=False) == {
+        "task_id": "t1",
+        "asset_id": None,
+        "part_id": None,
+    }
+    # 1 place for a part, and the user has it.
+    assert supplies.link_call("t1", [OWN, WANT], as_list=False) is None
 
 
 # ── what the card reads ───────────────────────────────────────────────────────

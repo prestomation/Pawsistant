@@ -6,7 +6,7 @@ implements:
   - custom_components/pawsistant/supply_link.py
   - custom_components/pawsistant/supplies.py
 related: [architecture, data-model]
-source_hash: b1919844970a
+source_hash: 92c650f4e35c
 ---
 
 # Home Keeper link
@@ -61,7 +61,13 @@ An event type can use a supply. Pawsistant keeps 1 appliance, `Pet supplies`, in
 Keeper. Each supply is a part of it. Home Keeper holds the count, the reorder point and
 the Buy task.
 
-- With a care schedule, Home Keeper draws the stock when the task is completed.
+- With a care schedule, Home Keeper draws the stock when the task is completed. For this,
+  `sync_links` links the task to the part with `set_task_consumable`.
+- The store records each link that Pawsistant makes, in `supply_links`. Pawsistant changes
+  only a link that is on record. The user can add other parts to the task, and they stay.
+- Home Keeper 0.35.0 and newer keep the links of a task in the list `source.parts`. An older
+  one keeps 1 link in `source.part`. There, a link of the user stays, the supply gets no
+  link, and the log shows a warning.
 - Without one, the `log_event` handler calls `adjust_part_stock` and saves the applied
   amount in `supply_draw` of the event.
 - A delete of the event, or an undo, gives the stock back.
@@ -85,3 +91,4 @@ announces itself with `register_companion`, at setup and when Home Keeper asks.
 - The origin marker `pawsistant` and the source namespace `pawsistant`.
 - The appliance name `Pet supplies` and its role `supplies`.
 - The mirror note `via Home Keeper`.
+- The `supply_links` key of the store: the part that Pawsistant linked to each task.
