@@ -47,8 +47,11 @@ The guide pages show images that the docs build makes. Nobody commits them.
   `static/img/screenshots/`. Refer to them in a page as `../../images/<file>.png`. The sync
   turns the path into `/img/screenshots/<file>.png`. PR evidence images are not copied.
 - To make the images on your machine, run `bash ci/capture-docs.sh /tmp/shots` and set
-  `DOCS_SHOT_DIR=/tmp/shots` for `npm run build`. Without `DOCS_SHOT_DIR`, a local build has
-  no guide images and warns.
+  `DOCS_SHOT_DIR=/tmp/shots` for `npm run build`. Without the guide images, the
+  build fails.
+- To build with no guide images, set `DOCS_ALLOW_MISSING_GUIDE_IMAGES=1`. The build then
+  warns about each missing guide image that the manifest lists, and fails on any other
+  missing image. `docs-preview.yml` sets it for a preview with no captures.
 - `python3 ci/check_images.py` checks the manifest, the pages and the captures.
 
 `docs/guide/` is the full user documentation. `README.md` is only the front page of the

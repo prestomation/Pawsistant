@@ -145,6 +145,8 @@ jobs:
         working-directory: website
         env:
           DOCS_BASE_URL: /${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/
+          # With no captures, a missing guide image is only a warning.
+          DOCS_ALLOW_MISSING_GUIDE_IMAGES: ${{ needs.scope.outputs.capture == 'false' && '1' || '' }}
         run: npm run build
 
       - name: Compute changed doc pages
