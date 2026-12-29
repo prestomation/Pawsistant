@@ -13,7 +13,6 @@ install or import is a failure.
 """
 
 import importlib
-import importlib.util
 import os
 from unittest.mock import AsyncMock, patch
 
@@ -27,6 +26,7 @@ if REQUIRE_HOME_KEEPER:
     testing = importlib.import_module("home_keeper.testing")
 else:
     testing = pytest.importorskip("home_keeper.testing")
+hk_const = importlib.import_module("home_keeper.const")
 
 from pytest_homeassistant_custom_component.common import (  # noqa: E402
     MockConfigEntry,
@@ -644,8 +644,7 @@ async def _add_user_part(hass, hk, name="Pill pockets"):
 
 
 requires_hk_part_list = pytest.mark.skipif(
-    not REQUIRE_HOME_KEEPER
-    and importlib.util.find_spec("home_keeper.deprecations") is None,
+    not REQUIRE_HOME_KEEPER and not hasattr(hk_const, "TASK_SOURCE_PARTS"),
     reason="installed Home Keeper predates the list of parts on a task (0.35.0)",
 )
 
@@ -986,7 +985,7 @@ async def test_a_part_that_the_user_added_to_a_care_task_stays(
 @requires_hk_part_list
 @pytest.mark.asyncio
 async def test_the_service_schema_of_home_keeper_shows_the_list_form(hass):
-    """The fake takes any data, so read the schema that Home Keeper really registers."""
+    """Read the schema that Home Keeper really registers, not the one of the fake."""
     import home_keeper
     from custom_components.pawsistant import supply_link
 
@@ -1020,13 +1019,15 @@ async def test_an_old_home_keeper_keeps_the_1_part_that_the_user_linked(
     own = {"asset_id": asset["id"], "part_id": part["id"], "manual": True}
     hk.tasks[task_id]["source"]["part"] = own
 
-    await hass.services.async_call(
-        DOMAIN,
-        "update_event_type",
-        {"event_type": "medicine", "supply": {"name": "Carprofen 75 mg"}},
-        blocking=True,
-    )
-    await supply_link.sync_links(hass, store)
+    # The fake can be of a Home Keeper that takes a list. The old one does not.
+    with patch.object(supply_link, "takes_part_list", return_value=False):
+        await hass.services.async_call(
+            DOMAIN,
+            "update_event_type",
+            {"event_type": "medicine", "supply": {"name": "Carprofen 75 mg"}},
+            blocking=True,
+        )
+        await supply_link.sync_links(hass, store)
     assert hk.tasks[task_id]["source"]["part"] == own
     assert store.get_supply_links() == {}
     assert "Update Home Keeper to 0.35.0" in caplog.text
