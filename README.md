@@ -51,13 +51,16 @@ instance and uses no cloud service.
 
 Pawsistant needs Home Assistant 2025.1 or newer.
 
-### With HACS (recommended)
+### With Home Assistant Marketplace (recommended)
 
-Pawsistant is in the default HACS store.
+Pawsistant is in the default list of Home Assistant Marketplace.
 
-1. Open **HACS** and search for **Pawsistant**.
+1. Go to **Settings** > **Marketplace** and search for **Pawsistant**, or
+   [open it in Marketplace](https://my.home-assistant.io/redirect/hacs_repository/?owner=prestomation&repository=pawsistant&category=integration).
 2. Install it.
 3. Restart Home Assistant.
+
+With Home Assistant before 2026.11, use HACS: the same link opens it there.
 
 ### By hand
 

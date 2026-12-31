@@ -5,12 +5,14 @@ summary: How to update Pawsistant and what to do if the card looks old.
 
 # Upgrade
 
-## Update with HACS
+## Update with Marketplace
 
-1. Open **HACS** and select **Pawsistant**.
-2. Select **Update**. To get a beta version, turn on **Show beta versions** for the
-   repository in HACS.
+1. Go to **Settings** > **Marketplace** and open **Pawsistant**.
+2. Update it. To get a beta version, first turn on **Include pre-releases** in the ⋮ menu.
 3. Restart Home Assistant.
+
+With Home Assistant before 2026.11, update it in HACS:
+[open it in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=prestomation&repository=pawsistant&category=integration).
 
 Read the release notes before you update. They are on the **Release Notes** page of this site.
 

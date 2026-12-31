@@ -42,7 +42,7 @@ Betas go through the *exact same flow* as a stable release — the only differen
 
 2. **Merge the PR.** `release.yml` recognizes the pre-release version string and publishes the GitHub release with `prerelease: true`. Everything else (version/changelog validation, tag `v2.19.0b1`, zip build) is identical to a stable release.
 
-3. **HACS shows it only to beta users.** Because the release is marked as a pre-release, HACS offers `2.19.0b1` only to users who enabled **"Show beta versions"** for the integration. Everyone else stays on the latest stable release.
+3. **Marketplace shows it only to beta users.** Because the release is marked as a pre-release, Marketplace offers `2.19.0b1` only to users who turn on **Include pre-releases** for the integration. Everyone else stays on the latest stable release.
 
 4. **Going stable.** When the beta is ready, open another PR bumping to the final `2.19.0` (and add a `## [2.19.0]` changelog section). That cuts the normal release all users are offered. The beta version lives in `main`'s `manifest.json` until this bump.
 
@@ -50,7 +50,7 @@ Iterate with `2.19.0b2`, `2.19.0b3`, … as needed — each is its own PR, relea
 
 ## Preview releases (test a PR build without merging)
 
-Sometimes you want to **install and try a PR's build via HACS** before merging it —
+Sometimes you want to **install and try a PR's build via Marketplace** before merging it —
 without bumping the version or cutting a real release. Add the **`preview-release`**
 label to the PR and `preview-release.yml` stamps a synthetic version (`X.Y.Z.dev<pr>`)
 into the zip's `manifest.json` *and* `const.py`, builds the card + `pawsistant.zip` from
@@ -59,8 +59,8 @@ Stamping `CARD_VERSION` too is what keeps the preview's Lovelace resource URL
 (`/pawsistant/pawsistant-card.js?v=<CARD_VERSION>`) distinct from the stable release's,
 so a browser doesn't keep serving the cached stable bundle after you install the
 preview. Install it from
-HACS: open *Pawsistant* → ⋮ → **Redownload**, enable **Show beta versions**, and pick
-`X.Y.Z.dev<pr>` (or download `pawsistant.zip` from the release and unzip into
+Home Assistant Marketplace: open *Pawsistant* → ⋮ → **Include pre-releases**, then ⋮ →
+**Install another version**, and install `X.Y.Z.dev<pr>` (or download `pawsistant.zip` from the release and unzip into
 `config/custom_components/pawsistant/`).
 
 - **Opt-in only** — nothing happens without the label (and only users with write
@@ -70,7 +70,7 @@ HACS: open *Pawsistant* → ⋮ → **Redownload**, enable **Show beta versions*
   Environment; add **Required reviewers** to it (Settings → Environments) to make each
   build wait for an explicit approval.
 - **Ephemeral & low-noise** — it's a **pre-release** (`prerelease: true`), so it's
-  offered only to users who enabled *Show beta versions*; the `.dev<pr>` version sorts
+  offered only to users who turn on *Include pre-releases*; the `.dev<pr>` version sorts
   *below* the real `X.Y.Z` release so it never nags anyone as an update; it's
   re-published on each push and **deleted automatically when the PR closes**.
 
