@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpawsistant_docs=globalThis.webpackChunkpawsistant_docs||[]).push([[496],{4724(s){s.exports=JSON.parse('{"name":"docusaurus-plugin-content-docs","id":"developer"}')}}]);
