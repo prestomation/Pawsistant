@@ -10,25 +10,23 @@ on:
   schedule:
     - cron: "23 5 * * 1"
 
+# The `tests` job runs PR code, so it never gets `contents: write`. Only `coverage-data`
+# gets it. That job never runs on a PR, and it runs no test code.
+permissions:
+  contents: read
+
 jobs:
   tests:
     name: pytest and coverage report
     if: ${{ !(github.event_name == 'pull_request' && ( contains(github.event.pull_request.labels.*.name, 'dependencies') || github.event.pull_request.user.type == 'Bot' )) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
-      # Gives the action the necessary permissions for publishing new
-      # comments in pull requests.
-      pull-requests: write
-      # Gives the action the necessary permissions for pushing data to the
-      # python-coverage-comment-action-data branch, and for editing existing
-      # comments (to avoid publishing multiple comments in the same PR)
-      contents: write
+      contents: read
+      pull-requests: write  # the coverage comment on a same-repo PR
 
     steps:
       - name: Checkout Repository
-        # Default credential persistence is required: on pushes to main the
-        # coverage action pushes the python-coverage-comment-action-data
-        # branch via the local git remote, which needs the checkout token.
         uses: actions/checkout@v4
 
       # At or above the Python floor of the newest Home Assistant. Below it, pip goes
@@ -76,8 +74,8 @@ jobs:
 
       - name: "Generate coverage Comment (and possibly Post to PR)"
         id: coverage_comment
-        if: github.event_name != 'schedule'
-        uses: py-cov-action/python-coverage-comment-action@v3
+        if: github.event_name == 'pull_request'
+        uses: py-cov-action/python-coverage-comment-action@50d15ff8768f6d897b04e5a0805bd1a98f7096c4 # v3
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MINIMUM_GREEN: 90
@@ -92,3 +90,50 @@ jobs:
           # If you use a different name, update COMMENT_FILENAME accordingly
           path: python-coverage-comment-action.txt
           retention-days: 1
+
+      - name: Store the coverage data for the coverage-data job
+        if: github.event_name != 'pull_request' && github.event_name != 'schedule'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-data
+          path: .coverage
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  # The coverage action writes the coverage data and the badge to its data branch. That
+  # needs `contents: write`, so it runs here. This job reads the `.coverage` file only.
+  # A weekly run stores no coverage data, because it tests a change in Home Keeper.
+  coverage-data:
+    name: Store coverage data
+    needs: tests
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # 2 pushes to the data branch at the same time make the second one fail, so these jobs
+    # wait for each other. `queue: max` keeps each waiting job. The default keeps 1 and
+    # cancels the older one.
+    concurrency:
+      group: coverage-data
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: write
+    steps:
+      # The action pushes with the credentials that the checkout stores.
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Download the coverage data
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage-data
+
+      - name: Update the coverage data branch
+        uses: py-cov-action/python-coverage-comment-action@50d15ff8768f6d897b04e5a0805bd1a98f7096c4 # v3
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MINIMUM_GREEN: 90
+          MINIMUM_ORANGE: 70
